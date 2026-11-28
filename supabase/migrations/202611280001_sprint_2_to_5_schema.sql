@@ -243,11 +243,23 @@ create table if not exists public.documents (
   file_name text not null,
   mime_type text,
   file_size_bytes bigint check (file_size_bytes is null or file_size_bytes >= 0),
-  entity_type text not null check (entity_type in ('Customer','Lead','Quote','Booking','Supplier','Finance')),
-  entity_id uuid not null,
+  customer_id uuid references public.customers(id),
+  lead_id uuid references public.leads(id),
+  quote_id uuid references public.quotes(id),
+  booking_id uuid references public.bookings(id),
+  supplier_id uuid references public.suppliers(id),
+  financial_transaction_id uuid references public.financial_transactions(id),
   sensitivity text not null default 'Internal' check (sensitivity in ('Internal','Confidential','Restricted')),
   uploaded_by uuid references auth.users(id),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  check (
+    (customer_id is not null)::integer +
+    (lead_id is not null)::integer +
+    (quote_id is not null)::integer +
+    (booking_id is not null)::integer +
+    (supplier_id is not null)::integer +
+    (financial_transaction_id is not null)::integer = 1
+  )
 );
 
 create index if not exists leads_company_stage_idx on public.leads(company_id, stage);
@@ -259,7 +271,7 @@ create index if not exists bookings_company_departure_idx on public.bookings(com
 create index if not exists suppliers_company_country_idx on public.suppliers(company_id, country);
 create index if not exists tasks_company_due_idx on public.tasks(company_id, due_at);
 create index if not exists finance_company_created_idx on public.financial_transactions(company_id, created_at desc);
-create index if not exists documents_entity_idx on public.documents(company_id, entity_type, entity_id);
+create index if not exists documents_customer_idx on public.documents(company_id, customer_id) where customer_id is not null;\ncreate index if not exists documents_lead_idx on public.documents(company_id, lead_id) where lead_id is not null;\ncreate index if not exists documents_booking_idx on public.documents(company_id, booking_id) where booking_id is not null;
 
 alter table public.customers enable row level security;
 alter table public.leads enable row level security;
