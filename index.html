@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c32"><title>Plan My Paradise | Staff Portal</title>
+<style>
+:root{--navy:#101c32;--navy2:#172944;--gold:#c8a96b;--gold2:#ead8ad;--ink:#1c2940;--muted:#718096;--line:#e7eaf0;--paper:#f5f7fa;--white:#fff;--green:#168568;--red:#c65b5b;--shadow:0 12px 32px #14233b0c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:252px 1fr}.sidebar{background:var(--navy);color:#eaf0f7;padding:24px 16px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 18px;border-bottom:1px solid #ffffff1b}.brand-mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-family:Georgia,serif;font-size:19px}.brand-name{font:600 14px/1.2 Georgia,serif;letter-spacing:.06em}.brand-sub{font-size:9px;color:#b8c2d0;letter-spacing:.2em;margin-top:5px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#8796aa;padding:0 12px;margin:4px 0 8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#c5cfdb;text-align:left;padding:11px 12px;border-radius:9px;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{background:#ffffff12;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:18px;text-align:center;color:var(--gold2)}.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff1b;padding:16px 8px 0;color:#9ba9ba;font-size:12px}.main{min-width:0}.topbar{height:74px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:var(--ink);font-weight:600}.top-actions{display:flex;align-items:center;gap:16px}.icon-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--ink)}.avatar{width:36px;height:36px;border-radius:50%;background:#e9dfca;color:#604b26;display:grid;place-items:center;font-weight:700}.content{padding:30px 34px 50px;max-width:1500px;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:25px}.eyebrow{color:#a17e3d;text-transform:uppercase;font-size:10px;letter-spacing:.18em;font-weight:700}.welcome h1{font:500 30px/1.2 Georgia,serif;margin:6px 0}.welcome p{margin:0;color:var(--muted)}.btn-primary{background:var(--navy);color:white;border:1px solid var(--navy);border-radius:8px;padding:11px 16px;font-weight:600}.btn-primary:hover{background:#203a60}.btn-outline{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;color:var(--ink)}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.kpi{padding:18px 19px}.kpi-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.kpi-icon{width:31px;height:31px;border-radius:9px;background:#f5f0e6;color:#99783c;display:grid;place-items:center}.kpi-value{font:500 28px Georgia,serif;margin:12px 0 2px}.trend{font-size:11px;color:var(--green)}.muted{color:var(--muted)}.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px}.panel{padding:20px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel h2{font:600 16px Georgia,serif;margin:0}.panel-sub{font-size:11px;color:var(--muted);margin-top:3px}.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.stage{background:#f7f8fa;border:1px solid #edf0f4;border-radius:9px;padding:12px 10px;min-height:112px}.stage-name{font-size:10px;color:var(--muted);font-weight:600}.stage-num{font:500 24px Georgia,serif;margin:7px 0}.stage-bar{height:4px;background:#e5e9ef;border-radius:9px;overflow:hidden}.stage-bar i{display:block;height:100%;background:var(--gold);border-radius:9px}.stage-note{font-size:10px;color:var(--muted);margin-top:8px}.lead-table{width:100%;border-collapse:collapse;margin-top:16px}.lead-table th{text-align:left;color:#8792a2;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:10px 8px;border-bottom:1px solid var(--line)}.lead-table td{padding:12px 8px;border-bottom:1px solid #f0f2f5;font-size:12px}.lead-table tr:last-child td{border:0}.person{font-weight:600}.subline{font-size:10px;color:var(--muted)}.pill{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:600;background:#f4f0e7;color:#8a6c34}.pill.green{background:#e8f5f0;color:#187557}.pill.blue{background:#edf2fa;color:#48658c}.task-list{display:grid;gap:0}.task{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid #eff1f4}.task:last-child{border:0}.check{appearance:none;width:17px;height:17px;border:1.5px solid #c7ced8;border-radius:5px;margin:2px 0 0;flex:none;cursor:pointer}.check:checked{background:var(--navy);border-color:var(--navy)}.check:checked:after{content:"✓";color:white;display:block;text-align:center;font-size:11px;line-height:15px}.task-title{font-size:12px;font-weight:600}.task-meta{font-size:10px;color:var(--muted);margin-top:3px}.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.quick{border:1px solid var(--line);border-radius:9px;padding:13px;background:#fff;text-align:left;color:var(--ink)}.quick:hover{border-color:var(--gold)}.quick b{display:block;font-size:12px;margin:6px 0 2px}.quick small{font-size:10px;color:var(--muted)}.quick span{color:#a17e3d;font-size:17px}.footer-note{margin-top:18px;color:#8994a3;font-size:10px;text-align:right}.mobile-menu{display:none}.modal-backdrop{position:fixed;inset:0;background:#101c3277;display:none;place-items:center;padding:18px;z-index:20}.modal-backdrop.show{display:grid}.modal{background:white;width:min(480px,100%);border-radius:14px;padding:24px;box-shadow:0 20px 70px #0003}.modal h2{font:500 22px Georgia,serif;margin:0 0 5px}.modal p{font-size:12px;color:var(--muted);margin:0 0 18px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;font-weight:600;color:#596579}.field input,.field select{border:1px solid var(--line);border-radius:8px;padding:11px;background:#fff;color:var(--ink);width:100%}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:white;padding:12px 16px;border-radius:9px;box-shadow:var(--shadow);display:none;z-index:30}.toast.show{display:block}
+@media(max-width:1100px){.app{grid-template-columns:220px 1fr}.kpis{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:760px){.app{display:block}.sidebar{position:fixed;inset:0 auto 0 0;width:260px;z-index:15;transform:translateX(-105%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-block}.topbar{padding:0 16px;height:62px}.content{padding:23px 16px 36px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:26px}.kpis{gap:10px}.kpi{padding:14px}.kpi-value{font-size:24px}.pipeline{grid-template-columns:repeat(2,1fr)}.stage:last-child{grid-column:span 2}.panel{padding:15px}.lead-table{min-width:590px}.table-wrap{overflow:auto}.crumb{display:none}}
+@media(max-width:400px){.kpis{grid-template-columns:1fr 1fr}.top-actions{gap:8px}.top-actions .icon-btn{padding:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">PM</div><div><div class="brand-name">PLAN MY PARADISE</div><div class="brand-sub">TRAVELS · STAFF PORTAL</div></div></div>
+ <div><div class="nav-label">Workspace</div><nav class="nav" id="nav">
+ <button class="active" data-page="Overview"><span class="ico">◈</span> Overview</button>
+ <button data-page="Lead Pipeline"><span class="ico">◎</span> Lead Pipeline</button>
+ <button data-page="Customers"><span class="ico">♧</span> Customers</button>
+ <button data-page="Quote Studio"><span class="ico">▤</span> Quote Studio</button>
+ <button data-page="Bookings & Operations"><span class="ico">✧</span> Bookings & Operations</button>
+ <button data-page="Suppliers & DMCs"><span class="ico">⌘</span> Suppliers & DMCs</button>
+ </nav></div>
+ <div><div class="nav-label">Management</div><nav class="nav">
+ <button data-page="Finance"><span class="ico">₹</span> Finance</button>
+ <button data-page="Team & Tasks"><span class="ico">♙</span> Team & Tasks</button>
+ <button data-page="Destination Desk"><span class="ico">⌖</span> Destination Desk</button>
+ <button data-page="Founder-CEO Academy"><span class="ico">✦</span> Founder-CEO Academy</button>
+ </nav></div>
+ <div class="sidebar-bottom">Journeys, Beyond Ordinary.<br><span style="opacity:.7">Sprint 1 · Foundation preview</span></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="icon-btn mobile-menu" id="menuBtn" aria-label="Open navigation">☰</button><div class="crumb">Workspace&nbsp; / &nbsp;<strong id="crumb">Overview</strong></div></div><div class="top-actions"><button class="icon-btn" id="helpBtn">Help & feedback</button><div class="avatar" title="Demo profile">AP</div></div></header>
+ <section class="content">
+  <div class="welcome"><div><div class="eyebrow">Saturday · 28 November 2026</div><h1 id="pageTitle">Good morning, team.</h1><p>Your command centre for exceptional journeys and seamless operations.</p></div><button class="btn-primary" id="newLeadBtn">＋ &nbsp; Create new lead</button></div>
+  <div class="kpis">
+   <article class="card kpi"><div class="kpi-top"><span>Open enquiries</span><span class="kpi-icon">◎</span></div><div class="kpi-value" id="kpiLeads">128</div><div class="trend">↑ 12% <span class="muted">vs last month</span></div></article>
+   <article class="card kpi"><div class="kpi-top"><span>Quotes in progress</span><span class="kpi-icon">▤</span></div><div class="kpi-value">34</div><div class="trend">↑ 8% <span class="muted">vs last month</span></div></article>
+   <article class="card kpi"><div class="kpi-top"><span>Confirmed bookings</span><span class="kpi-icon">✧</span></div><div class="kpi-value">19</div><div class="trend">↑ 5 this week</div></article>
+   <article class="card kpi"><div class="kpi-top"><span>Month revenue · INR</span><span class="kpi-icon">₹</span></div><div class="kpi-value" style="font-size:25px">₹18.6L</div><div class="trend">↑ 14% <span class="muted">vs last month</span></div></article>
+  </div>
+  <div class="dashboard-grid">
+   <div style="display:grid;gap:18px;min-width:0">
+    <section class="card panel"><div class="panel-head"><div><h2>Lead pipeline</h2><div class="panel-sub">Enquiry movement across your sales stages</div></div><button class="btn-outline" data-goto="Lead Pipeline">View pipeline&nbsp; →</button></div>
+     <div class="pipeline">
+      <div class="stage"><div class="stage-name">NEW</div><div class="stage-num">42</div><div class="stage-bar"><i style="width:84%"></i></div><div class="stage-note">Fresh enquiries</div></div>
+      <div class="stage"><div class="stage-name">CONTACTED</div><div class="stage-num">31</div><div class="stage-bar"><i style="width:62%"></i></div><div class="stage-note">In conversation</div></div>
+      <div class="stage"><div class="stage-name">QUOTATION</div><div class="stage-num">24</div><div class="stage-bar"><i style="width:48%"></i></div><div class="stage-note">Proposal shared</div></div>
+      <div class="stage"><div class="stage-name">FOLLOW-UP</div><div class="stage-num">18</div><div class="stage-bar"><i style="width:36%"></i></div><div class="stage-note">Decision pending</div></div>
+      <div class="stage"><div class="stage-name">CONFIRMED</div><div class="stage-num">13</div><div class="stage-bar"><i style="width:26%"></i></div><div class="stage-note">Won bookings</div></div>
+     </div>
+    </section>
+    <section class="card panel"><div class="panel-head"><div><h2>Recent enquiries</h2><div class="panel-sub">Latest customer conversations</div></div><button class="btn-outline" data-goto="Lead Pipeline">All enquiries&nbsp; →</button></div>
+     <div class="table-wrap"><table class="lead-table"><thead><tr><th>Customer</th><th>Destination</th><th>Travel date</th><th>Stage</th><th>Owner</th></tr></thead><tbody id="leadRows">
+      <tr><td><div class="person">Aarav Mehta</div><div class="subline">Family · 4 travellers</div></td><td>Almaty, Kazakhstan</td><td>22 Dec 2026</td><td><span class="pill blue">Quotation sent</span></td><td>Sales team</td></tr>
+      <tr><td><div class="person">Priya Sharma</div><div class="subline">Honeymoon · 2 travellers</div></td><td>Maldives</td><td>14 Jan 2027</td><td><span class="pill">Follow-up</span></td><td>Sales team</td></tr>
+      <tr><td><div class="person">Rahul Verma</div><div class="subline">Couple · 2 travellers</div></td><td>Tashkent, Uzbekistan</td><td>05 Feb 2027</td><td><span class="pill green">Contacted</span></td><td>Sales team</td></tr>
+     </tbody></table></div>
+    </section>
+   </div>
+   <div style="display:grid;gap:18px;align-content:start">
+    <section class="card panel"><div class="panel-head"><div><h2>My priorities</h2><div class="panel-sub">A short list to keep today on track</div></div><span class="pill">Today</span></div>
+     <div class="task-list" id="taskList">
+      <label class="task"><input class="check" type="checkbox"><span><span class="task-title">Follow up on Almaty Christmas quote</span><div class="task-meta">Sales · Due 11:30 AM</div></span></label>
+      <label class="task"><input class="check" type="checkbox"><span><span class="task-title">Confirm hotel availability with DMC</span><div class="task-meta">Operations · Due 1:00 PM</div></span></label>
+      <label class="task"><input class="check" type="checkbox"><span><span class="task-title">Review supplier payment schedule</span><div class="task-meta">Accounts · Due 3:00 PM</div></span></label>
+      <label class="task"><input class="check" type="checkbox"><span><span class="task-title">Approve social media content calendar</span><div class="task-meta">Marketing · Due 5:00 PM</div></span></label>
+     </div>
+    </section>
+    <section class="card panel"><div class="panel-head"><div><h2>Quick access</h2><div class="panel-sub">Your most-used workspaces</div></div></div>
+     <div class="quick-grid">
+      <button class="quick" data-goto="Quote Studio"><span>▤</span><b>Build a quote</b><small>Create a travel proposal</small></button>
+      <button class="quick" data-goto="Bookings & Operations"><span>✧</span><b>New booking</b><small>Start booking workflow</small></button>
+      <button class="quick" data-goto="Suppliers & DMCs"><span>⌘</span><b>Find a DMC</b><small>Supplier directory</small></button>
+      <button class="quick" data-goto="Destination Desk"><span>⌖</span><b>Destination desk</b><small>Research and guides</small></button>
+     </div>
+    </section>
+   </div>
+  </div>
+  <div class="footer-note">Preview data only · Not connected to live customer or financial records</div>
+ </section>
+</main>
+</div>
+<div class="modal-backdrop" id="leadModal"><form class="modal" id="leadForm"><h2>Create a new enquiry</h2><p>Capture the essentials. This preview stores the entry in this browser session only.</p>
+ <div class="field"><label for="leadName">Customer name</label><input id="leadName" required placeholder="Full name"></div>
+ <div class="field"><label for="leadDestination">Destination</label><input id="leadDestination" required placeholder="e.g. Almaty, Kazakhstan"></div>
+ <div class="field"><label for="leadTravel">Expected travel date</label><input id="leadTravel" type="date"></div>
+ <div class="field"><label for="leadPax">Travellers</label><input id="leadPax" type="number" min="1" value="2" required></div>
+ <div class="modal-actions"><button type="button" class="btn-outline" id="cancelLead">Cancel</button><button class="btn-primary" type="submit">Save enquiry</button></div>
+ </form></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const toast=(msg)=>{const el=$('#toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)};
+function go(page){$('#crumb').textContent=page;$('#pageTitle').textContent=page==='Overview'?'Good morning, team.':page;$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#sidebar').classList.remove('open');if(page!=='Overview')toast(page+' workspace is in the Sprint 1 build queue.');}
+$$('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
+$('#menuBtn').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$('#newLeadBtn').addEventListener('click',()=>$('#leadModal').classList.add('show'));
+$('#cancelLead').addEventListener('click',()=>$('#leadModal').classList.remove('show'));
+$('#leadModal').addEventListener('click',e=>{if(e.target.id==='leadModal')$('#leadModal').classList.remove('show')});
+$('#leadForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#leadName').value.trim(),dest=$('#leadDestination').value.trim(),date=$('#leadTravel').value||'To be confirmed',pax=$('#leadPax').value;const tr=document.createElement('tr');tr.innerHTML='<td><div class="person"></div><div class="subline"></div></td><td></td><td></td><td><span class="pill">New</span></td><td>Unassigned</td>';tr.querySelector('.person').textContent=name;tr.querySelector('.subline').textContent='Enquiry · '+pax+' travellers';tr.children[1].textContent=dest;tr.children[2].textContent=date;$('#leadRows').prepend(tr);$('#kpiLeads').textContent=Number($('#kpiLeads').textContent)+1;$('#leadForm').reset();$('#leadModal').classList.remove('show');toast('Enquiry added to this preview.');});
+$('#helpBtn').addEventListener('click',()=>toast('Feedback and help centre will be added in a later sprint.'));
+$$('.check').forEach(c=>c.addEventListener('change',()=>{const t=c.parentElement.querySelector('.task-title');t.style.textDecoration=c.checked?'line-through':'none';t.style.opacity=c.checked?'.55':'1';}));
+</script>
+</body></html>
