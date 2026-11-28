@@ -2,31 +2,39 @@
 
 Premium internal workspace for Plan My Paradise Travels.
 
-## Current build
-- Sprint 1 HTML foundation preview
-- Responsive Royal Navy & Champagne Gold visual system
-- Staff workspace navigation and dashboard
-- Lead pipeline overview, recent enquiry table, task checklist
-- Quick-access workspace links
-- Browser-session-only lead capture demonstration
+## Current feature branch build
+- Five-sprint workspace navigation and responsive Royal Navy & Champagne Gold interface
+- Overview dashboard with lead pipeline, task priorities and recent enquiry snapshot
+- Leads, customers, quote calculator, bookings, suppliers, finance tracker, team tasks and destination desk workspaces
+- Founder-CEO Academy learning-path framework
+- Browser-local demo records with localStorage persistence
+- Additive SQL schema draft for Sprints 2–5, reusing the existing company/staff foundation
 
-## Important
-This is a front-end prototype with illustrative data. It is **not yet connected to live Supabase Auth or business tables**. Do not enter real customer, passport, payment, or other sensitive information. Authentication, role-based access, secure RLS policies, and backend integration must be completed and tested before staff use.
+## Important status
+This is an integrated front-end preview, **not a production-connected CRM**. The workspace currently stores demonstration records in the current browser only. It is not connected to Supabase Auth or business tables. Do not enter real customer, passport, payment, or other sensitive information.
+
+The SQL file at `supabase/migrations/202611280001_sprint_2_to_5_schema.sql` is a reviewed draft and has **not** been applied to the live Supabase project. Existing RLS-enabled company/staff tables are preserved. New business tables must receive company/role/assignment-aware RLS policies and security tests before Data API access is granted.
 
 ## Run locally
-Open `index.html` in a modern browser. No build tooling is required for this HTML preview.
+Open `index.html` in a modern browser. No build tooling is required for this preview.
 
-## Planned architecture
-- Frontend: React + TypeScript progressive migration (HTML prototype retained as reference)
-- Backend: existing Supabase project (Postgres 17, Sydney region)
+## Backend and release plan
+- Existing Supabase project: PostgreSQL 17, Sydney region
+- INR base currency; historical FX snapshots retained on transaction/quote records
 - Hosting target: Cloudflare Pages (not deployed)
-- Currency base: INR
-- Access: individual staff accounts, capability-based permissions, database-enforced RLS
+- Frontend connection: publishable key only; never expose service-role/secret keys
+- Individual staff authentication, capability-based permissions, MFA for management/finance
+- Private Storage with signed access and explicit document-to-record foreign keys
+- `main` remains untouched; development continues on `feature/crm-html-foundation`
 
-## Build sequence
-1. Foundation and access controls
-2. Leads and customers
-3. Quotes and itinerary builder
-4. Suppliers, bookings and operations
-5. Documents and finance
-6. Executive dashboard and AI-assisted workflows
+## Remaining production gates
+1. Finalise authorization matrix and implement/test RLS for every exposed table.
+2. Configure Supabase Auth invitations and staff onboarding.
+3. Apply reviewed schema through a versioned migration after policy review.
+4. Connect the frontend to Supabase using environment configuration.
+5. Implement immutable quote versions, booking workflows, double-entry accounting and approval separation.
+6. Add private document storage, backup/restore tests, automated tests and accessibility checks.
+7. Deploy a staging preview, obtain acceptance, then request separate production approval.
+
+## Financial and compliance notes
+The preview calculator is an estimate helper, not an accounting ledger. No GST/TCS compliance claim is made. Double-entry posting, reversals, tax treatment and approval thresholds require a separately reviewed implementation and CA input.
