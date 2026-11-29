@@ -13,7 +13,52 @@ declare
   v_parent_company uuid;
   v_id uuid;
 begin
-  if TG_TABLE_NAME = 'leads' then
+  if TG_TABLE_NAME = 'staff_profiles' then
+    v_id := nullif(v->>'manager_id','')::uuid;
+    if v_id is not null then
+      select company_id into v_parent_company from public.staff_profiles where id=v_id and employment_status='active';
+      if v_parent_company is distinct from v_company then raise exception 'Staff manager must be active staff in the same company'; end if;
+    end if;
+    v_id := nullif(v->>'branch_id','')::uuid;
+    if v_id is not null then
+      select company_id into v_parent_company from public.branches where id=v_id;
+      if v_parent_company is distinct from v_company then raise exception 'Staff branch must belong to the same company'; end if;
+    end if;
+  elsif TG_TABLE_NAME = 'user_roles' then
+    select company_id into v_parent_company from public.staff_profiles where id=(v->>'user_id')::uuid and employment_status='active';
+    if v_parent_company is distinct from v_company then raise exception 'Role recipient must be active staff in the same company'; end if;
+    if not exists (select 1 from public.roles r where r.id=(v->>'role_id')::uuid
+      and (r.company_id=v_company or r.company_id is null)) then
+      raise exception 'Assigned role must be global or belong to the same company';
+    end if;
+    v_id := nullif(v->>'assigned_by','')::uuid;
+    if v_id is not null then
+      select company_id into v_parent_company from public.staff_profiles where id=v_id and employment_status='active';
+      if v_parent_company is distinct from v_company then raise exception 'Role assigner must be active staff in the same company'; end if;
+    end if;
+  elsif TG_TABLE_NAME = 'teams' then
+    v_id := nullif(v->>'manager_id','')::uuid;
+    if v_id is not null then
+      select company_id into v_parent_company from public.staff_profiles where id=v_id and employment_status='active';
+      if v_parent_company is distinct from v_company then raise exception 'Team manager must be active staff in the same company'; end if;
+    end if;
+  elsif TG_TABLE_NAME = 'team_members' then
+    select company_id into v_parent_company from public.teams where id=(v->>'team_id')::uuid and is_active;
+    if v_parent_company is distinct from v_company then raise exception 'Team must belong to the same company'; end if;
+    select company_id into v_parent_company from public.staff_profiles where id=(v->>'user_id')::uuid and employment_status='active';
+    if v_parent_company is distinct from v_company then raise exception 'Team member must be active staff in the same company'; end if;
+    v_id := nullif(v->>'added_by','')::uuid;
+    if v_id is not null then
+      select company_id into v_parent_company from public.staff_profiles where id=v_id and employment_status='active';
+      if v_parent_company is distinct from v_company then raise exception 'Team assigner must be active staff in the same company'; end if;
+    end if;
+  elsif TG_TABLE_NAME = 'tasks' then
+    v_id := nullif(v->>'assigned_to','')::uuid;
+    if v_id is not null then
+      select company_id into v_parent_company from public.staff_profiles where id=v_id and employment_status='active';
+      if v_parent_company is distinct from v_company then raise exception 'Task assignee must be active staff in the same company'; end if;
+    end if;
+  elsif TG_TABLE_NAME = 'leads' then
     v_id := nullif(v->>'customer_id','')::uuid;
     if v_id is not null then
       select company_id into v_parent_company from public.customers where id=v_id;
@@ -102,6 +147,17 @@ $tenant$;
 
 revoke all on function private.enforce_company_relations() from public, anon, authenticated;
 
+drop trigger if exists staff_profiles_company_integrity on public.staff_profiles;
+create trigger staff_profiles_company_integrity before insert or update on public.staff_profiles for each row execute function private.enforce_company_relations();
+drop trigger if exists user_roles_company_integrity on public.user_roles;
+create trigger user_roles_company_integrity before insert or update on public.user_roles for each row execute function private.enforce_company_relations();
+drop trigger if exists teams_company_integrity on public.teams;
+create trigger teams_company_integrity before insert or update on public.teams for each row execute function private.enforce_company_relations();
+drop trigger if exists team_members_company_integrity on public.team_members;
+create trigger team_members_company_integrity before insert or update on public.team_members for each row execute function private.enforce_company_relations();
+drop trigger if exists tasks_company_integrity on public.tasks;
+create trigger tasks_company_integrity before insert or update on public.tasks for each row execute function private.enforce_company_relations();
+
 drop trigger if exists leads_company_integrity on public.leads;
 create trigger leads_company_integrity before insert or update on public.leads for each row execute function private.enforce_company_relations();
 drop trigger if exists quotes_company_integrity on public.quotes;
@@ -140,6 +196,7 @@ drop policy if exists approvals_decide_other on public.approval_requests;
 create policy approvals_decide_other on public.approval_requests for update to authenticated
 using (
   status='Pending' and requested_by <> (select auth.uid())
+  and (assigned_approver is null or assigned_approver=(select auth.uid()))
   and ((entity_type='Quote' and private.has_capability(company_id,'quotes.approve'))
     or (entity_type in ('Payment','Expense','Refund') and private.has_capability(company_id,'finance.approve'))
     or (entity_type='Booking' and private.has_capability(company_id,'bookings.manage')))
