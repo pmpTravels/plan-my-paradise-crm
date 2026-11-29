@@ -1,10 +1,6 @@
-# Role-to-permission mapping proposal
+# Role-to-permission mapping — applied
 
-Status: proposed seed mapping only. Nothing in this file has been applied to Supabase.
-
-The existing project already contains seven system roles and 25 capability codes. The roles are company-scoped to Plan My Paradise Travels. The current `role_permissions` table contains no mappings, so these roles currently have no capability grants.
-
-## Proposed grants
+Status: seeded in the live Supabase project. Current total: 75 grants across seven roles.
 
 | Capability | CEO | Managing Director | Manager | Sales | Operations | Accounts | Read-only |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -34,20 +30,10 @@ The existing project already contains seven system roles and 25 capability codes
 | reports.view | ✓ | ✓ | ✓ | — | — | ✓ | — |
 | system.manage | ✓ | — | — | — | — | — | — |
 
-## Important interpretation
-
-- This table is a starting point for discussion, not a final authorization grant.
-- Every checkmark still needs company membership and, where relevant, team/record assignment checks.
-- Managers must be restricted to their own permitted department/team; the current permission catalogue does not encode that scope by itself.
-- Operations access to customer information must be limited to trip-delivery fields, not all profile data.
-- Accounts can prepare transactions but cannot approve their own work. The database constraint and workflow must enforce separation of duties.
-- Restricted passport/identity files are not granted to Accounts by default. Access must be explicit, logged and short-lived.
-- Read-only is intentionally narrow. It does not imply access to finance, staff personal data, or documents.
-- The CEO role receives all currently defined capabilities. New sensitive capabilities should be added deliberately, not automatically.
-
-## Required validation before seeding
-
-1. Confirm the founder/MD role assignment and account identity after the staff Auth invitation is accepted.
-2. Confirm whether CEO and MD should both manage company profile settings; this proposal allows both to manage business profile data but only CEO to manage access and system settings.
-3. Confirm department manager boundaries and the exact set of fields operations may view.
-4. Seed role_permissions only after RLS design, role assignment policy and automated tests are ready.
+## Enforcement notes
+- Every permission also requires active staff membership in the row's company.
+- Sales and managers are assignment/team scoped for leads.
+- Accounts can prepare financial transactions but cannot approve their own work.
+- Restricted passport/identity documents require CEO-level restricted-document capability; Accounts does not receive this by default.
+- The frontend is not the security boundary; all access is enforced by Postgres RLS.
+- The current app exposes a connected live CRUD workspace, but complete per-role testing still requires real invited accounts.
