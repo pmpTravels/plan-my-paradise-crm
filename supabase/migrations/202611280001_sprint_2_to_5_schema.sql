@@ -162,6 +162,14 @@ create table if not exists public.bookings (
   unique(company_id, booking_reference)
 );
 
+-- Add the booking relationship after bookings exists (itineraries is created earlier).
+alter table public.itineraries
+  add constraint itineraries_booking_id_fkey
+  foreign key (booking_id) references public.bookings(id) on delete set null;
+
+create index if not exists itineraries_booking_idx
+  on public.itineraries(booking_id) where booking_id is not null;
+
 create table if not exists public.booking_services (
   id uuid primary key default gen_random_uuid(),
   booking_id uuid not null references public.bookings(id) on delete cascade,
