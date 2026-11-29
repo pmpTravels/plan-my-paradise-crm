@@ -399,7 +399,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog
-as $
+as $bootstrap$
 declare
   v_company_id uuid := '61430248-9dc4-4eb1-93b8-c6efb4dedc9d'::uuid;
   v_role_id uuid;
@@ -434,7 +434,7 @@ begin
 
   return new;
 end;
-$;
+$bootstrap$;
 
 revoke all on function private.bootstrap_first_managing_director() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created_bootstrap_pmp_md on auth.users;
