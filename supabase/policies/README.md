@@ -5,6 +5,9 @@ Project: dmxoxyraeiohtkksfypv · PostgreSQL 17 · Sydney.
 ## Applied and verified
 - 16 CRM business tables created in addition to the nine existing company/staff/access tables and the audit table.
 - RLS enabled on all 26 public tables.
+- Tenant-integrity triggers validate staff, team, lead, quote, booking, finance, itinerary, supplier and document parent relationships.
+- Approval requests are tied to a same-company entity and require the appropriate capability; assigned approvers must be active same-company staff.
+- Submitted finance amounts/details cannot be changed by the approver; approval records cannot rewrite the original request.
 - 77 public RLS policies applied.
 - 75 role-to-capability grants seeded across the seven system roles.
 - Anonymous table privileges revoked; authenticated users without a valid staff profile/JWT identity see zero lead rows.
@@ -40,7 +43,7 @@ Bucket: pmp-private-documents (private). Object path format: <company-uuid>/<upl
 The UI for upload and short-lived signed download links remains to be completed before staff store passports or other identity documents.
 
 ## Finance controls and limitations
-A database check prevents the preparer and approver from being the same user. RLS separates draft preparation from approval. This is not yet a double-entry ledger; posting/reversal workflows, reconciliations, GST/TCS logic and statutory compliance remain outside the current CRM foundation.
+A database check prevents the preparer and approver from being the same user. RLS separates draft preparation from approval. A trigger prevents approvers from changing submitted transaction details while approving, and approval decisions cannot alter the original request. This is not yet a double-entry ledger; posting/reversal workflows, reconciliations, GST/TCS logic and statutory compliance remain outside the current CRM foundation.
 
 ## Tests and release
 - supabase/tests/rls_smoke.sql provides read-only checks.
