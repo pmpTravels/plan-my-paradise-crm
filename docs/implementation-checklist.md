@@ -39,7 +39,7 @@
 - [x] One-time allow-listed Managing Director onboarding trigger installed
 - [x] bootstrap-md Edge Function deployed with JWT verification
 - [x] Connected frontend uses publishable key only
-- [ ] Send/accept the Managing Director invitation and verify profile creation
+- [ ] Invite the Managing Director email through Supabase Auth (the Auth account is not present yet), accept the email and verify profile creation
 - [ ] Enforce MFA for management and finance accounts
 - [ ] Build administrator invitation/team management UI for later staff
 
