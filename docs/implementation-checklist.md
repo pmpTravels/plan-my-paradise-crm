@@ -45,6 +45,8 @@
 
 ## Integration
 - [x] Supabase client integration in connected-crm.html
+- [x] Apply Alpine Chalet theme to sign-in, navigation, dashboard, cards, forms, tables, buttons and responsive layouts
+- [x] Preserve the existing Supabase authentication and CRUD JavaScript while updating visual presentation
 - [x] Generated database TypeScript types committed
 - [x] Live CRUD integration for leads, customers, quotes, bookings, suppliers, finance preparation and tasks
 - [ ] Add itinerary editor, approval queue, team administration and document UI
