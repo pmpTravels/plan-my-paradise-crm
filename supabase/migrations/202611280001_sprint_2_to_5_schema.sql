@@ -163,12 +163,12 @@ create table if not exists public.bookings (
 );
 
 -- Add the booking relationship after bookings exists (itineraries is created earlier).
-do $ begin
+do $do$ begin
   if not exists (select 1 from pg_constraint where conname = 'itineraries_booking_id_fkey' and conrelid = 'public.itineraries'::regclass) then
     alter table public.itineraries add constraint itineraries_booking_id_fkey
       foreign key (booking_id) references public.bookings(id) on delete set null;
   end if;
-end $;
+end $do$;
 
 create index if not exists itineraries_booking_idx
   on public.itineraries(booking_id) where booking_id is not null;
