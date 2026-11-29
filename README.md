@@ -4,7 +4,7 @@ Premium internal CRM for Plan My Paradise Travels.
 
 ## Current build
 - index.html — original UI prototype with local browser demo data. Do not use it for live customer information.
-- connected-crm.html — Supabase-authenticated staff workspace connected to the live CRM database. Includes live lead and customer entry, pipeline-stage updates, quote drafts, bookings, supplier records, finance preparation and tasks.
+- connected-crm.html — Supabase-authenticated staff workspace connected to the live CRM database, styled throughout in the approved Alpine Chalet luxury theme (forest green, sage, snow white and champagne accents). Includes live lead and customer entry, pipeline-stage updates, quote drafts, bookings, supplier records, finance preparation and tasks.
 - src/types/database.ts — generated TypeScript database types.
 - supabase/migrations/ — versioned business schema, authorization, policy-performance, audit, private-storage and index migrations.
 - supabase/functions/bootstrap-md/index.ts — one-time, email-allow-listed Managing Director onboarding function.
