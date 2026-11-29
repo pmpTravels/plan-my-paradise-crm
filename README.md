@@ -32,13 +32,15 @@ Open `index.html` in a modern browser. No build tooling is required for this pre
 ## Latest development update
 - Refined the HTML preview and added an explicit development-only data warning.
 - Added a four-level access design page and browser-local JSON backup/restore actions.
-- Added a draft authorization matrix and release checklist under `docs/`.
+- Added a proposed role-to-capability matrix, RLS implementation design, read-only preflight SQL and release checklist under `docs/` and `supabase/`.
+- Inspected the live Supabase foundation: seven system roles and 25 capability codes exist, but role-permission mappings, staff profiles and user-role assignments are empty. Existing RLS remains fail-closed.
+- Accounted for Supabase's October 2026 Data API exposure change: new tables must not be assumed exposed by default.
 - Added the missing itinerary-to-booking foreign key to the un-applied SQL draft.
 
 ## Remaining production gates
-1. Finalise authorization matrix and implement/test RLS for every exposed table.
+1. Confirm invited founder account and trusted staff onboarding; seed the approved role-permission map, then implement/test RLS for every intentionally exposed table.
 2. Configure Supabase Auth invitations and staff onboarding.
-3. Apply reviewed schema through a versioned migration after policy review.
+3. Apply reviewed schema through a versioned migration after policy review; explicitly configure Data API grants only where needed.
 4. Connect the frontend to Supabase using environment configuration.
 5. Implement immutable quote versions, booking workflows, double-entry accounting and approval separation.
 6. Add private document storage, backup/restore tests, automated tests and accessibility checks.
