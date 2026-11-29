@@ -28,6 +28,8 @@
 - [x] Supabase security advisor: zero findings
 - [x] Policy overlap warning removed
 - [x] Read-only RLS smoke test file added
+- [x] Same-company relationship triggers and approval target checks installed
+- [x] Submitted financial transaction payloads locked during approval
 - [ ] Test all role paths with real Auth sessions and cross-company fixtures
 - [ ] Complete private document upload UI and signed download URL flow
 - [ ] Add immutable double-entry financial posting/reversal ledger
