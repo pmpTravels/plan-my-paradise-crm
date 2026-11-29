@@ -163,9 +163,12 @@ create table if not exists public.bookings (
 );
 
 -- Add the booking relationship after bookings exists (itineraries is created earlier).
-alter table public.itineraries
-  add constraint itineraries_booking_id_fkey
-  foreign key (booking_id) references public.bookings(id) on delete set null;
+do $ begin
+  if not exists (select 1 from pg_constraint where conname = 'itineraries_booking_id_fkey' and conrelid = 'public.itineraries'::regclass) then
+    alter table public.itineraries add constraint itineraries_booking_id_fkey
+      foreign key (booking_id) references public.bookings(id) on delete set null;
+  end if;
+end $;
 
 create index if not exists itineraries_booking_idx
   on public.itineraries(booking_id) where booking_id is not null;
@@ -279,7 +282,9 @@ create index if not exists bookings_company_departure_idx on public.bookings(com
 create index if not exists suppliers_company_country_idx on public.suppliers(company_id, country);
 create index if not exists tasks_company_due_idx on public.tasks(company_id, due_at);
 create index if not exists finance_company_created_idx on public.financial_transactions(company_id, created_at desc);
-create index if not exists documents_customer_idx on public.documents(company_id, customer_id) where customer_id is not null;\ncreate index if not exists documents_lead_idx on public.documents(company_id, lead_id) where lead_id is not null;\ncreate index if not exists documents_booking_idx on public.documents(company_id, booking_id) where booking_id is not null;
+create index if not exists documents_customer_idx on public.documents(company_id, customer_id) where customer_id is not null;
+create index if not exists documents_lead_idx on public.documents(company_id, lead_id) where lead_id is not null;
+create index if not exists documents_booking_idx on public.documents(company_id, booking_id) where booking_id is not null;
 
 alter table public.customers enable row level security;
 alter table public.leads enable row level security;
