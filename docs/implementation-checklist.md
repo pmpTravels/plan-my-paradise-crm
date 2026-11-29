@@ -1,43 +1,58 @@
 # CRM Implementation & Release Checklist
 
 ## UI foundation
-- [x] Responsive five-sprint navigation and dashboard
-- [x] Lead, customer, quote, booking, supplier, finance, task and destination workspaces
+- [x] Responsive five-sprint navigation and dashboard prototype
+- [x] Lead, customer, quote, booking, supplier, finance and task workspaces
 - [x] Four-level access design page
-- [x] Browser-local JSON export and restore
-- [x] Explicit sample-data and non-production warning
+- [x] Browser-local JSON export/restore in prototype
+- [x] Connected Supabase Auth workspace created in connected-crm.html
+- [x] Live lead/customer entry and lead pipeline-stage update UI
+- [x] Live quote, booking, supplier, finance-preparation and task entry forms
 - [ ] Keyboard-only navigation and focus review
 - [ ] Screen-reader labels and contrast review
 - [ ] Test on Android Chrome, iOS Safari and desktop browsers
 
 ## Data and authorization
-- [x] Additive Sprint 2–5 schema draft
-- [x] Itinerary-to-booking foreign key added to draft
+- [x] Additive Sprint 2–5 schema applied to live Supabase
+- [x] Itinerary-to-booking foreign key and integrity checks
 - [x] Inspect existing company/staff/role/team schema and seeded role records
-- [x] Confirm seven role records and 25 capability codes exist
-- [x] Confirm role-permission mappings and staff assignments are currently empty
-- [x] Add RLS design and read-only preflight SQL
-- [ ] Confirm founder Auth invitation and create staff profile via trusted onboarding
-- [ ] Seed the approved role-permission mapping
-- [ ] Implement company-membership and assignment-aware RLS for all 16 new tables
-- [ ] Explicitly decide Data API exposure/grants for each new table
-- [ ] Test every SELECT/INSERT/UPDATE/DELETE path for each capability
-- [ ] Add cross-company and unauthenticated denial tests
-- [ ] Decide private Storage buckets, metadata policies and signed URL expiry
-- [ ] Add audit log and immutable financial posting/reversal model
-- [ ] Add updated_at triggers and operational indexes after query review
+- [x] Seven system roles and 25 capability codes verified
+- [x] 75 role-permission grants seeded
+- [x] Company-membership and assignment-aware RLS applied to all public tables
+- [x] All 26 public tables have RLS enabled
+- [x] Anonymous table privileges revoked
+- [x] Finance maker/checker database constraint and separate approval policy
+- [x] Private document bucket and storage object policies created
+- [x] Audit log table and 14 audit triggers installed
+- [x] updated_at triggers and FK indexes installed
+- [x] Supabase security advisor: zero findings
+- [x] Policy overlap warning removed
+- [x] Read-only RLS smoke test file added
+- [ ] Test all role paths with real Auth sessions and cross-company fixtures
+- [ ] Complete private document upload UI and signed download URL flow
+- [ ] Add immutable double-entry financial posting/reversal ledger
+
+## Authentication
+- [x] Public sign-up remains disabled; invited users only
+- [x] One-time allow-listed Managing Director onboarding trigger installed
+- [x] bootstrap-md Edge Function deployed with JWT verification
+- [x] Connected frontend uses publishable key only
+- [ ] Send/accept the Managing Director invitation and verify profile creation
+- [ ] Enforce MFA for management and finance accounts
+- [ ] Build administrator invitation/team management UI for later staff
 
 ## Integration
-- [ ] Complete staff invitation and onboarding flow through Supabase Auth
-- [ ] Connect client using only the publishable key and RLS
-- [ ] Add environment-based configuration; no secrets in source
-- [ ] Replace browser-local state with database-backed queries and mutations
-- [ ] Add quote versioning, PDF generation and approval workflows
+- [x] Supabase client integration in connected-crm.html
+- [x] Generated database TypeScript types committed
+- [x] Live CRUD integration for leads, customers, quotes, bookings, suppliers, finance preparation and tasks
+- [ ] Add itinerary editor, approval queue, team administration and document UI
 - [ ] Add backup, restore and data-retention procedures
 
 ## Release
-- [ ] Run SQL validation and Supabase security/performance advisors
-- [ ] Test staging with synthetic data and role-specific accounts
-- [ ] Verify mobile layout and core user journeys
-- [ ] Confirm Cloudflare Pages configuration and preview URL
+- [x] Versioned migrations applied and migration history verified
+- [x] Security and performance advisors rerun
+- [ ] End-to-end tests with invited staff accounts
+- [ ] Accessibility and mobile-browser testing
+- [ ] Configure staging and Cloudflare Pages hosting (intentionally deferred)
 - [ ] Obtain explicit production-release approval before deploying
+- [ ] Keep main branch untouched until review/approval
