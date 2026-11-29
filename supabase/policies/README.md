@@ -12,7 +12,8 @@ Project: dmxoxyraeiohtkksfypv · PostgreSQL 17 · Sydney.
 - 75 role-to-capability grants seeded across the seven system roles.
 - Anonymous table privileges revoked; authenticated users without a valid staff profile/JWT identity see zero lead rows.
 - Supabase security advisor returned zero findings after the migrations.
-- No overlapping permissive-policy warning remains. The performance advisor currently reports informational unused-index notices because the CRM tables have not yet accumulated real traffic/data.
+- No overlapping permissive-policy warning remains.
+- Cross-company customer/lead integrity was tested with synthetic records inside a rolled-back transaction; mismatched parent company was rejected and same-company parent accepted. The performance advisor currently reports informational unused-index notices because the CRM tables have not yet accumulated real traffic/data.
 - Private Storage bucket pmp-private-documents exists with a 25 MiB limit and PDF/JPEG/PNG/WebP allow-list.
 - Audit log table and 14 audit triggers are installed; timestamp triggers maintain updated_at on mutable business entities.
 
@@ -24,7 +25,7 @@ Authorization helpers live in the non-exposed private schema, use fixed search p
 ## First Managing Director onboarding
 The database Auth trigger and deployed bootstrap-md Edge Function are restricted to the exact allow-listed email arvindpratapsinghs138@gmail.com. When that Auth account is created or first signs in, it creates the Managing Director staff profile and role assignment. The function validates the bearer token with Auth before using its server-side service key; that key is never sent to the browser.
 
-The invitation itself has not been accepted/verified. Do not create a password in SQL or ask the user to share credentials.
+The Auth account for the allow-listed email does not yet exist in auth.users, so the invitation has not been sent/accepted. Use the Supabase Auth dashboard's Add user → Invite user flow to create it; the database trigger handles staff profile and role assignment after Auth creates the user. Do not create a password in SQL or ask the user to share credentials.
 
 ## Data permissions
 - CEO: all current capabilities.
