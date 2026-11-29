@@ -13,8 +13,14 @@
 ## Data and authorization
 - [x] Additive Sprint 2–5 schema draft
 - [x] Itinerary-to-booking foreign key added to draft
-- [ ] Verify existing company/staff/role/team schema and seeded role records
+- [x] Inspect existing company/staff/role/team schema and seeded role records
+- [x] Confirm seven role records and 25 capability codes exist
+- [x] Confirm role-permission mappings and staff assignments are currently empty
+- [x] Add RLS design and read-only preflight SQL
+- [ ] Confirm founder Auth invitation and create staff profile via trusted onboarding
+- [ ] Seed the approved role-permission mapping
 - [ ] Implement company-membership and assignment-aware RLS for all 16 new tables
+- [ ] Explicitly decide Data API exposure/grants for each new table
 - [ ] Test every SELECT/INSERT/UPDATE/DELETE path for each capability
 - [ ] Add cross-company and unauthenticated denial tests
 - [ ] Decide private Storage buckets, metadata policies and signed URL expiry
