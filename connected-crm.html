@@ -67,7 +67,7 @@ const date=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit
 function message(el,text,type=""){const node=$(el);node.textContent=text;node.className="status "+type;node.classList.remove("hidden")}
 function clearMessage(el){$(el).classList.add("hidden")}
 function badge(v){let cls=["Confirmed","Completed","Approved","Active"].includes(v)?"green":["Lost","Cancelled","Rejected","Blocked"].includes(v)?"red":["New","Draft","Pending Approval","Follow-up"].includes(v)?"gold":"";return '<span class="pill '+cls+'">'+esc(v||"—")+"</span>"}
-function showAuth(){ $("authscreen").classList.remove("hidden");$("workspace").classList.add("hidden");$("signout").classList.add("hidden");$("userlabel").textContent=""; }
+function showAuth(){ $("authscreen").classList.remove("hidden");$("workspace").classList.add("hidden");if(session){$("signout").classList.remove("hidden");$("userlabel").textContent=session.user.email||"Signed in";}else{$("signout").classList.add("hidden");$("userlabel").textContent="";} }
 async function enterWorkspace(){
   $("authscreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("signout").classList.remove("hidden");
   $("userlabel").textContent=user.email||"Signed in";
@@ -131,7 +131,7 @@ function openForm(type){
  modal.innerHTML='<div class="panel formpanel" style="width:min(780px,100%);max-height:90vh;overflow:auto"><div class="toolbar"><h2 style="margin:0;color:var(--navy)">'+cfg.title+'</h2><button type="button" class="btn" id="xmodal">Close</button></div><form id="recordform"><div class="fieldgrid">'+fields+'</div><div class="actions"><button type="button" class="btn" id="cancelmodal">Cancel</button><button class="btn primary" type="submit">Save record</button></div></form></div>';
  document.body.appendChild(modal);$("xmodal").onclick=$("cancelmodal").onclick=()=>modal.remove();
  $("recordform").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));let table=type,payload={...d,company_id:profile.company_id};
- if(type==="leads"){table="leads";payload.travellers=Number(d.travellers||1);payload.budget_amount=d.budget_amount?Number(d.budget_amount):null;payload.assigned_to=user.id;payload.created_by=user.id;payload.next_follow_up_at=d.next_follow_up_at||null;}
+ if(type==="leads"){table="leads";payload.travellers=Number(d.travellers||1);payload.budget_amount=d.budget_amount?Number(d.budget_amount):null;payload.assigned_to=user.id;payload.created_by=user.id;payload.next_follow_up_at=d.next_follow_up_at?new Date(d.next_follow_up_at).toISOString():null;}
  if(type==="customers"){table="customers";payload.created_by=user.id;payload.country=d.country||"India";}
  if(type==="quotes"){table="quotes";payload.version=1;payload.status="Draft";payload.created_by=user.id;payload.supplier_cost=Number(d.supplier_cost);payload.fx_to_inr=Number(d.fx_to_inr);payload.cost_inr=payload.supplier_cost*payload.fx_to_inr;const margin=Number(d.gross_margin_pct);if(margin<0||margin>=95){message("globalmessage","Margin must be between 0 and 94.99%.","error");return;}payload.selling_price_inr=payload.cost_inr/(1-margin/100);}
  if(type==="bookings"){table="bookings";payload.travellers=Number(d.travellers||1);payload.selling_price_inr=Number(d.selling_price_inr||0);payload.created_by=user.id;payload.status="Draft";}
