@@ -7,13 +7,15 @@ Premium internal workspace for Plan My Paradise Travels.
 - Overview dashboard with lead pipeline, task priorities and recent enquiry snapshot
 - Leads, customers, quote calculator, bookings, suppliers, finance tracker, team tasks and destination desk workspaces
 - Founder-CEO Academy learning-path framework
+- Four-level access and role design (Founder/CEO, Co-Founder/MD, Manager, Staff) with backend-enforcement warnings
+- Mobile-friendly preview toolbar with JSON export/restore and print support
 - Browser-local demo records with localStorage persistence
 - Additive SQL schema draft for Sprints 2–5, reusing the existing company/staff foundation
 
 ## Important status
 This is an integrated front-end preview, **not a production-connected CRM**. The workspace currently stores demonstration records in the current browser only. It is not connected to Supabase Auth or business tables. Do not enter real customer, passport, payment, or other sensitive information.
 
-The SQL file at `supabase/migrations/202611280001_sprint_2_to_5_schema.sql` is a reviewed draft and has **not** been applied to the live Supabase project. Existing RLS-enabled company/staff tables are preserved. New business tables must receive company/role/assignment-aware RLS policies and security tests before Data API access is granted.
+The SQL file at `supabase/migrations/202611280001_sprint_2_to_5_schema.sql` is an additive draft and has **not** been applied to the live Supabase project. Existing RLS-enabled company/staff tables are preserved. New business tables must receive company/role/assignment-aware RLS policies and security tests before Data API access is granted.
 
 ## Run locally
 Open `index.html` in a modern browser. No build tooling is required for this preview.
@@ -26,6 +28,12 @@ Open `index.html` in a modern browser. No build tooling is required for this pre
 - Individual staff authentication, capability-based permissions, MFA for management/finance
 - Private Storage with signed access and explicit document-to-record foreign keys
 - `main` remains untouched; development continues on `feature/crm-html-foundation`
+
+## Latest development update
+- Refined the HTML preview and added an explicit development-only data warning.
+- Added a four-level access design page and browser-local JSON backup/restore actions.
+- Added a draft authorization matrix and release checklist under `docs/`.
+- Added the missing itinerary-to-booking foreign key to the un-applied SQL draft.
 
 ## Remaining production gates
 1. Finalise authorization matrix and implement/test RLS for every exposed table.
