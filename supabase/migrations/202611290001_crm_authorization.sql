@@ -175,7 +175,7 @@ with check (private.has_capability(company_id, 'leads.update_assigned') and priv
 
 drop policy if exists lead_activities_read_scoped on public.lead_activities;
 create policy lead_activities_read_scoped on public.lead_activities for select to authenticated
-using (exists (select 1 from public.leads l where l.id = lead_id and l.company_id = company_id
+using (exists (select 1 from public.leads l where l.id = lead_id and l.company_id = lead_activities.company_id
   and private.can_access_lead(l.company_id, l.assigned_to)));
 drop policy if exists lead_activities_insert_scoped on public.lead_activities;
 create policy lead_activities_insert_scoped on public.lead_activities for insert to authenticated
@@ -213,7 +213,7 @@ drop policy if exists itineraries_read on public.itineraries;
 create policy itineraries_read on public.itineraries for select to authenticated
 using ((private.has_capability(company_id, 'bookings.view') and (booking_id is not null or quote_id is null))
   or (quote_id is not null and exists (select 1 from public.quotes q where q.id = quote_id
-    and q.company_id = company_id and private.has_capability(q.company_id, 'quotes.view'))));
+    and q.company_id = itineraries.company_id and private.has_capability(q.company_id, 'quotes.view'))));
 drop policy if exists itineraries_write on public.itineraries;
 create policy itineraries_write on public.itineraries for all to authenticated
 using (private.has_capability(company_id, 'bookings.manage') or private.has_capability(company_id, 'quotes.create'))
@@ -332,7 +332,7 @@ using (
   or (sensitivity <> 'Restricted' and (
     (customer_id is not null and private.has_capability(company_id, 'customers.view'))
     or (lead_id is not null and exists (select 1 from public.leads l where l.id = lead_id
-      and l.company_id = company_id and private.can_access_lead(l.company_id, l.assigned_to)))
+      and l.company_id = documents.company_id and private.can_access_lead(l.company_id, l.assigned_to)))
     or (quote_id is not null and private.has_capability(company_id, 'quotes.view'))
     or (booking_id is not null and private.has_capability(company_id, 'bookings.view'))
     or (supplier_id is not null and private.has_capability(company_id, 'suppliers.view'))
@@ -390,6 +390,57 @@ join public.roles r on r.code = g.role_code
 join public.permissions p on p.code = g.permission_code
 where r.company_id = '61430248-9dc4-4eb1-93b8-c6efb4dedc9d'::uuid
 on conflict (role_id, permission_id) do nothing;
+
+
+-- One-time founder onboarding: the first invited MD account is allow-listed by email.
+-- This trigger runs only on Auth user creation and cannot be called from the Data API.
+create or replace function private.bootstrap_first_managing_director()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog
+as $
+declare
+  v_company_id uuid := '61430248-9dc4-4eb1-93b8-c6efb4dedc9d'::uuid;
+  v_role_id uuid;
+begin
+  if lower(coalesce(new.email, '')) <> 'arvindpratapsinghs138@gmail.com' then
+    return new;
+  end if;
+
+  if exists (select 1 from public.staff_profiles where id = new.id) then
+    return new;
+  end if;
+
+  select id into v_role_id
+  from public.roles
+  where company_id = v_company_id and code = 'managing_director'
+  limit 1;
+
+  if v_role_id is null then
+    raise exception 'Managing Director role is not configured for this company';
+  end if;
+
+  insert into public.staff_profiles
+    (id, company_id, full_name, work_email, job_title, employment_status, joined_on)
+  values
+    (new.id, v_company_id, 'Dr. Arvind Pratap', lower(new.email),
+     'Co-Founder & Managing Director', 'active', current_date)
+  on conflict (id) do nothing;
+
+  insert into public.user_roles (company_id, user_id, role_id, assigned_by)
+  values (v_company_id, new.id, v_role_id, new.id)
+  on conflict do nothing;
+
+  return new;
+end;
+$;
+
+revoke all on function private.bootstrap_first_managing_director() from public, anon, authenticated;
+drop trigger if exists on_auth_user_created_bootstrap_pmp_md on auth.users;
+create trigger on_auth_user_created_bootstrap_pmp_md
+after insert on auth.users
+for each row execute function private.bootstrap_first_managing_director();
 
 -- Supporting indexes for policy joins and foreign-key lookups.
 create index if not exists role_permissions_permission_idx on public.role_permissions(permission_id);
