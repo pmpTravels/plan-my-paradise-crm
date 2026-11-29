@@ -25,3 +25,24 @@ select conname, pg_get_constraintdef(oid) as definition
 from pg_constraint
 where conrelid='public.financial_transactions'::regclass
   and conname like '%check%';
+
+
+-- Synthetic cross-company relationship test. Everything is rolled back.
+begin;
+do $tenant_test$
+declare c1 uuid; c2 uuid; customer_a uuid; customer_b uuid; rejected boolean := false;
+begin
+  insert into public.companies(legal_name,display_name,slug) values ('PMP Test A','PMP Test A','pmp-test-a-'||gen_random_uuid()) returning id into c1;
+  insert into public.companies(legal_name,display_name,slug) values ('PMP Test B','PMP Test B','pmp-test-b-'||gen_random_uuid()) returning id into c2;
+  insert into public.customers(company_id,full_name) values(c1,'Synthetic A') returning id into customer_a;
+  insert into public.customers(company_id,full_name) values(c2,'Synthetic B') returning id into customer_b;
+  begin
+    insert into public.leads(company_id,customer_id,customer_name,destination) values(c1,customer_b,'Cross-tenant','Test');
+  exception when others then
+    if sqlerrm like 'Lead customer must belong to the same company%' then rejected := true; else raise; end if;
+  end;
+  if not rejected then raise exception 'Cross-company lead/customer relationship was not rejected'; end if;
+  insert into public.leads(company_id,customer_id,customer_name,destination) values(c1,customer_a,'Same-tenant','Test');
+end;
+$tenant_test$;
+rollback;
