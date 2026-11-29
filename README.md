@@ -40,7 +40,7 @@ Current verified counts: 26 public tables, all 26 with RLS enabled; 77 public RL
 - No real customer, passport or payment records have been imported. The live tables are empty by design.
 
 ## Open the connected app locally
-For a local desktop preview, clone the feature branch and serve the repository folder with a local static server (for example, VS Code Live Server). Open connected-crm.html. A direct file:// open may block remote JavaScript modules.
+To run locally on desktop: clone the feature branch, run python3 -m http.server 8080 from the repository folder, then open http://localhost:8080/connected-crm.html. A direct file:// open may block remote JavaScript modules.
 
 ## Remaining before daily business use
 1. Send/accept the first Auth invitation and verify the Managing Director profile is created.
