@@ -1,50 +1,59 @@
 # Plan My Paradise Travels — CRM & Staff Portal
 
-Premium internal workspace for Plan My Paradise Travels.
+Premium internal CRM for Plan My Paradise Travels.
 
-## Current feature branch build
-- Five-sprint workspace navigation and responsive Royal Navy & Champagne Gold interface
-- Overview dashboard with lead pipeline, task priorities and recent enquiry snapshot
-- Leads, customers, quote calculator, bookings, suppliers, finance tracker, team tasks and destination desk workspaces
-- Founder-CEO Academy learning-path framework
-- Four-level access and role design (Founder/CEO, Co-Founder/MD, Manager, Staff) with backend-enforcement warnings
-- Mobile-friendly preview toolbar with JSON export/restore and print support
-- Browser-local demo records with localStorage persistence
-- Additive SQL schema draft for Sprints 2–5, reusing the existing company/staff foundation
+## Current build
+- index.html — original UI prototype with local browser demo data. Do not use it for live customer information.
+- connected-crm.html — Supabase-authenticated staff workspace connected to the live CRM database. Includes live lead and customer entry, pipeline-stage updates, quote drafts, bookings, supplier records, finance preparation and tasks.
+- src/types/database.ts — generated TypeScript database types.
+- supabase/migrations/ — versioned business schema, authorization, policy-performance, audit, private-storage and index migrations.
+- supabase/functions/bootstrap-md/index.ts — one-time, email-allow-listed Managing Director onboarding function.
 
-## Important status
-This is an integrated front-end preview, **not a production-connected CRM**. The workspace currently stores demonstration records in the current browser only. It is not connected to Supabase Auth or business tables. Do not enter real customer, passport, payment, or other sensitive information.
+## Live backend status
+Supabase project: PostgreSQL 17, Sydney region. The following migrations have been applied to the live project:
+1. sprint_2_to_5_business_schema — 16 CRM business tables added.
+2. crm_authorization_rls_and_founder_onboarding — capability helpers, row-level policies, role grants and first-MD Auth trigger.
+3. policy_performance_cleanup — write policies separated from reads and FK indexes added.
+4. itinerary_policy_cleanup — final policy overlap removed.
+5. audit_and_private_document_storage — audit log, update timestamps and private document bucket.
+6. audit_actor_index — audit actor index.
 
-The SQL file at `supabase/migrations/202611280001_sprint_2_to_5_schema.sql` is an additive draft and has **not** been applied to the live Supabase project. Existing RLS-enabled company/staff tables are preserved. New business tables must receive company/role/assignment-aware RLS policies and security tests before Data API access is granted.
+Current verified counts: 26 public tables, all 26 with RLS enabled; 77 public RLS policies; 75 role-permission grants; 14 audit triggers; private document bucket created. Supabase security advisor currently reports zero security findings. Performance advisor has informational unused-index notices because the new tables are not yet populated; no multiple-permissive-policy warning remains.
 
-## Run locally
-Open `index.html` in a modern browser. No build tooling is required for this preview.
+## Authentication and first account
+- Public sign-up remains disabled; access is invitation-only.
+- The first Managing Director account is allow-listed for arvindpratapsinghs138@gmail.com.
+- When that invited Auth user is created, the database trigger creates the staff profile and assigns the managing_director role. The deployed bootstrap-md Edge Function also handles an Auth account that existed before the trigger was installed.
+- The user must still accept the Supabase invitation and set their password. No password is stored in this repository.
+- Auth dashboard: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv/auth/users
+- Supabase project: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv
 
-## Backend and release plan
-- Existing Supabase project: PostgreSQL 17, Sydney region
-- INR base currency; historical FX snapshots retained on transaction/quote records
-- Hosting target: Cloudflare Pages (not deployed)
-- Frontend connection: publishable key only; never expose service-role/secret keys
-- Individual staff authentication, capability-based permissions, MFA for management/finance
-- Private Storage with signed access and explicit document-to-record foreign keys
-- `main` remains untouched; development continues on `feature/crm-html-foundation`
+## Security model
+- Capability-based authorization through staff_profiles → user_roles → roles → role_permissions → permissions.
+- Company membership, active staff status and lead/team assignment are checked in database policies.
+- Anonymous table access is revoked. Authenticated users without a staff identity see no CRM rows.
+- Finance preparers cannot approve their own transactions.
+- Restricted documents require the restricted-document capability; the Storage bucket is private, with upload paths scoped to company and uploader.
+- The frontend contains only the Supabase publishable key. Never add service-role or secret keys to the repository.
+- No real customer, passport or payment records have been imported. The live tables are empty by design.
 
-## Latest development update
-- Refined the HTML preview and added an explicit development-only data warning.
-- Added a four-level access design page and browser-local JSON backup/restore actions.
-- Added a proposed role-to-capability matrix, RLS implementation design, read-only preflight SQL and release checklist under `docs/` and `supabase/`.
-- Inspected the live Supabase foundation: seven system roles and 25 capability codes exist, but role-permission mappings, staff profiles and user-role assignments are empty. Existing RLS remains fail-closed.
-- Accounted for Supabase's October 2026 Data API exposure change: new tables must not be assumed exposed by default.
-- Added the missing itinerary-to-booking foreign key to the un-applied SQL draft.
+## Open the connected app locally
+For a local desktop preview, clone the feature branch and serve the repository folder with a local static server (for example, VS Code Live Server). Open connected-crm.html. A direct file:// open may block remote JavaScript modules.
 
-## Remaining production gates
-1. Confirm invited founder account and trusted staff onboarding; seed the approved role-permission map, then implement/test RLS for every intentionally exposed table.
-2. Configure Supabase Auth invitations and staff onboarding.
-3. Apply reviewed schema through a versioned migration after policy review; explicitly configure Data API grants only where needed.
-4. Connect the frontend to Supabase using environment configuration.
-5. Implement immutable quote versions, booking workflows, double-entry accounting and approval separation.
-6. Add private document storage, backup/restore tests, automated tests and accessibility checks.
-7. Deploy a staging preview, obtain acceptance, then request separate production approval.
+## Remaining before daily business use
+1. Send/accept the first Auth invitation and verify the Managing Director profile is created.
+2. Sign in to connected-crm.html and run role-specific live CRUD checks with real authenticated sessions.
+3. Complete MFA enforcement for management and finance accounts.
+4. Add the remaining document upload UI, itinerary editor, approval queue and staff/team administration UI.
+5. Complete accessibility, mobile-browser and backup/restore testing.
+6. Finance remains a controlled transaction-preparation workflow, not a double-entry accounting ledger or tax-compliance system.
+7. Hosting/deployment is intentionally not performed in this task. main is untouched and the draft PR is not merged.
 
-## Financial and compliance notes
-The preview calculator is an estimate helper, not an accounting ledger. No GST/TCS compliance claim is made. Double-entry posting, reversals, tax treatment and approval thresholds require a separately reviewed implementation and CA input.
+## Branch and review
+Development branch: feature/crm-html-foundation
+- Branch: https://github.com/pmpTravels/plan-my-paradise-crm/tree/feature/crm-html-foundation
+- Connected CRM source: https://github.com/pmpTravels/plan-my-paradise-crm/blob/feature/crm-html-foundation/connected-crm.html
+- Draft PR: https://github.com/pmpTravels/plan-my-paradise-crm/pull/1
+
+## Finance and compliance
+Amounts are stored as numeric INR values with original-currency and FX snapshots. The current finance module is not a double-entry ledger. No GST/TCS compliance claim is made; tax treatment and statutory reporting require CA review.
