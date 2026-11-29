@@ -11,6 +11,119 @@
 .authscreen{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:24px}.authcard{background:#fff;border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;padding:30px;box-shadow:0 18px 55px #14243b12}.authcard h1{font-size:25px;color:var(--navy);margin:0 0 4px}.authcard p{color:var(--muted);margin:0 0 22px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.field label{font-size:12px;font-weight:700;color:#485569}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe4eb;border-radius:8px;padding:10px 11px;background:#fff;color:var(--ink)}.field textarea{min-height:80px}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.field.full{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);margin-top:12px}.formpanel{max-width:780px}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.rowlink{color:#304e73;text-decoration:none;font-weight:650}.stage-select{border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff}.footer{font-size:11px;color:#8a94a3;text-align:center;padding:24px}.hidden-file{display:none}
 @media(max-width:900px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.nav{flex-direction:row;overflow:auto}.navlabel{display:none}.nav button{white-space:nowrap}.main{padding:20px 14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.heading{align-items:flex-start;flex-direction:column}.top{padding:0 14px}.userlabel{display:none}}
 @media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.kpi strong{font-size:22px}.brand{font-size:12px}.main{padding:16px 10px}.authcard{padding:22px}.fieldgrid{grid-template-columns:1fr}}
+
+/* ALPINE CHALET — Plan My Paradise luxury staff workspace */
+:root{
+ --navy:#24483d;--navy2:#355f50;--gold:#bd9564;--ink:#263a32;--muted:#718078;
+ --line:#e1e9e2;--bg:#f3f7f3;--white:#fff;--green:#34785b;--red:#b54747;
+ --sage:#e9f0e9;--forest:#294f42;--ice:#eaf2f4;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#edf4ee 0,#f5f8f5 280px,#f3f7f3 100%);color:var(--ink)}
+.top{
+ background:linear-gradient(105deg,#203f35 0%,#2c5144 70%,#365f50 100%);
+ border-bottom:1px solid #4d6e60;box-shadow:0 3px 16px #203f351a
+}
+.brandmark{border-color:#d1b185;color:#e4cba7;background:#ffffff0b}
+.brand small{color:#d8e6dd}
+.userlabel{color:#e5eee8}
+.btn{border-color:#dce6dd;border-radius:10px;background:#fff;color:#30483d;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.btn:hover{border-color:#a9c1b0;box-shadow:0 4px 12px #254b3c12;transform:translateY(-1px)}
+.btn.primary{background:#315b4b;border-color:#315b4b;color:#fff}
+.btn.primary:hover{background:#244b3c;border-color:#244b3c}
+.btn.gold{background:#d4b78c;border-color:#d4b78c;color:#294237}
+.btn.gold:hover{background:#c7a779;border-color:#c7a779}
+.layout{background:transparent}
+aside{background:#fbfdfb;border-right:1px solid #dce7dd;box-shadow:3px 0 16px #294b3d08}
+.navlabel{color:#91a096;letter-spacing:.15em}
+.nav{gap:5px}
+.nav button{border-radius:9px;color:#5b7065;transition:background .15s,color .15s}
+.nav button.active,.nav button:hover{background:#eaf2eb;color:#244b3d}
+.nav button.active{border-left:3px solid var(--gold);padding-left:9px;font-weight:750}
+.main{padding-top:24px}
+.heading h1{color:#294d40;letter-spacing:-.025em}
+.heading p,.crumb{color:#77867d}
+.cards{gap:15px}
+.card,.panel{
+ background:#fff;border:1px solid #e1e9e2;border-radius:15px;
+ box-shadow:0 5px 20px #2c503d0a
+}
+.kpi strong{color:#2d5948;letter-spacing:-.035em}
+.kpi small{color:#7b8980}
+.kpi em{color:#8a978e}
+.tablewrap{border-color:#e1e9e2;border-radius:12px}
+table{background:#fff}
+th{background:#f0f5f0;color:#687b6e;border-bottom-color:#e1e9e2}
+td{color:#35483e;border-bottom-color:#edf2ed}
+tr:hover td{background:#fbfdfb}
+.search,.field input,.field select,.field textarea,.stage-select{
+ border:1px solid #dce6dd;border-radius:9px;background:#fff;color:#263a32;
+ transition:border-color .15s,box-shadow .15s
+}
+.search:focus,.field input:focus,.field select:focus,.field textarea:focus,.stage-select:focus{
+ outline:none;border-color:#83a895;box-shadow:0 0 0 3px #83a89524
+}
+.field label{color:#536a5d}
+.rowlink{color:#47745e}
+.rowlink:hover{color:#254b3c;text-decoration:underline}
+.pill{background:#eef2ee;color:#5e7065}
+.pill.green{background:#e8f3eb;color:#34785b}
+.pill.gold{background:#f6efe4;color:#8c6b3f}
+.pill.red{background:#fceeee;color:#a53d3d}
+.status{background:#edf3ee;color:#536b5d}
+.status.error{background:#fff0f0;color:#9c3333}
+.status.ok{background:#e8f4eb;color:#286b49}
+.authscreen{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(145deg,#e9f1e9 0%,#f7faf7 54%,#dce9e1 100%)
+}
+.authscreen:before,.authscreen:after{content:"";position:absolute;z-index:-1;bottom:-85px;width:58%;height:250px;clip-path:polygon(0 100%,46% 0,100% 100%)}
+.authscreen:before{left:-7%;background:#bfd0c3;opacity:.58}
+.authscreen:after{right:-8%;background:#91ad9c;opacity:.42;transform:scaleX(-1)}
+.authcard{
+ border:1px solid #dce7dd;border-radius:20px;
+ box-shadow:0 20px 65px #24483d17
+}
+.authcard h1{color:#294d40}
+.authcard .brandmark{background:#315b4b;color:#e4cba7}
+.hint{color:#7b8980}
+.footer{color:#8a988e}
+.alpine-banner{
+ min-height:142px;position:relative;isolation:isolate;overflow:hidden;
+ display:flex;align-items:center;margin:0 0 23px;padding:23px 28px;
+ border:1px solid #d8e5da;border-radius:17px;
+ background:linear-gradient(105deg,#e7f0e8 0%,#f4f7f0 53%,#dce9e2 100%);
+ box-shadow:0 5px 20px #294b3d08
+}
+.alpine-banner-copy{position:relative;z-index:2;max-width:58%}
+.alpine-eyebrow{display:block;color:#648071;font-size:9px;font-weight:800;letter-spacing:.18em;margin-bottom:7px}
+.alpine-banner h2{font:600 clamp(21px,2.2vw,29px)/1.1 Georgia,serif;color:#294d40;margin:0 0 7px;letter-spacing:-.025em}
+.alpine-banner p{font-size:12px;color:#718078;margin:0}
+.alpine-mountains{position:absolute;inset:0 0 0 42%;overflow:hidden;z-index:1;pointer-events:none}
+.alpine-sun{position:absolute;right:24%;top:22px;width:48px;height:48px;border-radius:50%;background:#e5d1ad;opacity:.9}
+.alpine-peak{position:absolute;bottom:-55px;width:0;height:0;border-left:165px solid transparent;border-right:165px solid transparent}
+.alpine-peak.back{right:2%;border-bottom:180px solid #b7c9bc}
+.alpine-peak.mid{right:25%;bottom:-64px;border-left-width:150px;border-right-width:150px;border-bottom:157px solid #86a895}
+.alpine-peak.front{right:-13%;bottom:-85px;border-left-width:180px;border-right-width:180px;border-bottom:150px solid #4c7662}
+.alpine-treeline{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(90deg,#a6bca9,#426c56);opacity:.75}
+.alpine-banner .alpine-tagline{display:inline-flex;margin-top:12px;padding:5px 9px;border-radius:30px;background:#ffffffb8;color:#52715f;font-size:9px;font-weight:700;letter-spacing:.04em}
+.modal,.modal-card{border-radius:16px}
+@media(max-width:900px){
+ .alpine-banner{min-height:128px;padding:20px}
+ .alpine-mountains{left:48%;opacity:.85}
+}
+@media(max-width:520px){
+ .alpine-banner{min-height:122px;padding:17px 15px}
+ .alpine-banner-copy{max-width:78%}
+ .alpine-banner h2{font-size:21px}
+ .alpine-banner p{font-size:11px;max-width:240px}
+ .alpine-mountains{left:38%;opacity:.38}
+ .alpine-sun{width:35px;height:35px;right:17%}
+ .alpine-peak{border-left-width:115px;border-right-width:115px}
+ .alpine-peak.mid{border-left-width:105px;border-right-width:105px}
+ .alpine-peak.front{border-left-width:125px;border-right-width:125px}
+}
+
 </style>
 </head>
 <body>
@@ -49,6 +162,15 @@
  </aside>
  <main class="main">
   <div id="globalmessage" class="status hidden"></div>
+  <section class="alpine-banner" aria-label="Alpine luxury brand banner">
+ <div class="alpine-banner-copy">
+  <span class="alpine-eyebrow">PLAN MY PARADISE · PRIVATE TRAVEL DESK</span>
+  <h2>Journeys, Beyond Ordinary.</h2>
+  <p>Exceptional journeys, thoughtfully managed.</p>
+  <span class="alpine-tagline">✦ BESPOKE TRAVEL · PERSONAL SERVICE · GLOBAL EXPERTISE</span>
+ </div>
+ <div class="alpine-mountains" aria-hidden="true"><span class="alpine-sun"></span><span class="alpine-peak back"></span><span class="alpine-peak mid"></span><span class="alpine-peak front"></span><span class="alpine-treeline"></span></div>
+</section>
   <div id="content"></div>
   <div class="footer">Plan My Paradise Travels · Private staff workspace · Access controlled by Supabase RLS</div>
  </main>
