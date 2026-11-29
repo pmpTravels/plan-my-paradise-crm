@@ -17,6 +17,8 @@ Supabase project: PostgreSQL 17, Sydney region. The following migrations have be
 4. itinerary_policy_cleanup — final policy overlap removed.
 5. audit_and_private_document_storage — audit log, update timestamps and private document bucket.
 6. audit_actor_index — audit actor index.
+7. tenant_integrity_and_approval_authorization — same-company relationship checks and entity-aware approval policies.
+8. finance_approval_immutability — freezes submitted finance details and original approval requests during approval.
 
 Current verified counts: 26 public tables, all 26 with RLS enabled; 77 public RLS policies; 75 role-permission grants; 14 audit triggers; private document bucket created. Supabase security advisor currently reports zero security findings. Performance advisor has informational unused-index notices because the new tables are not yet populated; no multiple-permissive-policy warning remains.
 
