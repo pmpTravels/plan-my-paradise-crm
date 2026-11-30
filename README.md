@@ -21,6 +21,8 @@ Supabase project: PostgreSQL 17, Sydney region. The following migrations have be
 8. finance_approval_immutability — freezes submitted finance details and original approval requests during approval.
 9. immutable_double_entry_financial_ledger — company chart of accounts, journal entries/lines, immutable triggers, posting and reversal functions.
 10. ledger_rpc_api_and_schema_comments — authenticated public API wrappers for controlled posting/reversal and accurate table documentation.
+11. ledger_foreign_key_indexes — indexes for the new journal foreign keys.
+12. enforce_aal2_for_sensitive_crm_actions — restrictive AAL2 policies for finance, approvals, restricted documents and sensitive administration.
 
 Current verified counts: 29 public tables, all 29 with RLS enabled; 9 seeded chart-of-account rows; 75 role-permission grants; 14 audit triggers; private document bucket created. Ledger tables deny anonymous reads and direct authenticated inserts. Finance, approvals, restricted documents and sensitive administration writes require AAL2. Health advisor reports zero findings; performance advisor reports only unused-index notices on empty tables. Security advisor warns about leaked-password protection, which is not included on the current Free plan.
 
@@ -45,13 +47,11 @@ Current verified counts: 29 public tables, all 29 with RLS enabled; 9 seeded cha
 To run locally on desktop: clone the feature branch, run python3 -m http.server 8080 from the repository folder, then open http://localhost:8080/connected-crm.html. A direct file:// open may block remote JavaScript modules.
 
 ## Remaining before daily business use
-1. Send/accept the first Auth invitation and verify the Managing Director profile is created.
-2. Sign in to connected-crm.html and run role-specific live CRUD checks with real authenticated sessions.
-3. Complete MFA enforcement for management and finance accounts.
-4. Complete CEO/operations/accounts test accounts and run role-specific RLS/storage/ledger tests.
-5. Complete accessibility, mobile-browser and backup/restore testing.
-6. The immutable double-entry ledger is implemented. Account mapping, tax treatment and GST/TCS reporting still require CA review.
-7. Hosting/deployment is intentionally not performed in this task. main is untouched and the draft PR is not merged.
+1. Managing Director must enrol and verify TOTP MFA from My Profile in the connected app; sensitive operations are already blocked until AAL2.
+2. Create CEO, operations and accounts test users, then run authenticated role-specific CRUD, cross-company RLS, private Storage and journal posting/reversal tests.
+3. Complete accessibility, keyboard-only, mobile-browser and backup restore-drill testing.
+4. Have the company's CA approve account mappings and GST/TCS treatment before real financial posting.
+5. Hosting/deployment remains intentionally deferred; main is untouched and the draft PR is not merged.
 
 ## Branch and review
 Development branch: feature/crm-html-foundation
