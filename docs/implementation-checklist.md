@@ -30,9 +30,11 @@
 - [x] Read-only RLS smoke test file added
 - [x] Same-company relationship triggers and approval target checks installed
 - [x] Submitted financial transaction payloads locked during approval
-- [ ] Test all role paths with real Auth sessions and cross-company fixtures
-- [ ] Complete private document upload UI and signed download URL flow
-- [ ] Add immutable double-entry financial posting/reversal ledger
+- [ ] Test all role paths with real Auth sessions and cross-company fixtures (blocked until invited staff accounts exist)
+- [x] Add private document upload UI with file-type/size validation, metadata linkage and short-lived signed download URLs
+- [x] Add company-scoped chart of accounts and immutable double-entry journal
+- [x] Add controlled posting RPC for approved transactions (balanced debit/credit)
+- [x] Add immutable reversal journal workflow and duplicate-post/reversal guards
 
 ## Authentication
 - [x] Public sign-up remains disabled; invited users only
@@ -41,7 +43,9 @@
 - [x] Connected frontend uses publishable key only
 - [ ] Invite the Managing Director email through Supabase Auth (the Auth account is not present yet), accept the email and verify profile creation
 - [ ] Enforce MFA for management and finance accounts
-- [ ] Build administrator invitation/team management UI for later staff
+- [x] Add staff directory and team creation UI
+- [ ] Send staff invitations through Supabase Auth (Auth admin action unavailable in connected tools; administrator action required)
+- [ ] Enforce MFA for management and finance accounts
 
 ## Integration
 - [x] Supabase client integration in connected-crm.html
@@ -49,14 +53,17 @@
 - [x] Preserve the existing Supabase authentication and CRUD JavaScript while updating visual presentation
 - [x] Generated database TypeScript types committed
 - [x] Live CRUD integration for leads, customers, quotes, bookings, suppliers, finance preparation and tasks
-- [ ] Add itinerary editor, approval queue, team administration and document UI
+- [x] Add itinerary creation and day editor
+- [x] Add approval request and decision queue UI
+- [x] Add team directory and team creation UI
+- [x] Add document upload and secure-view UI
 - [ ] Add backup, restore and data-retention procedures
 
 ## Release
 - [x] Versioned migrations applied and migration history verified
 - [x] Security and performance advisors rerun
-- [ ] End-to-end tests with invited staff accounts
-- [ ] Accessibility and mobile-browser testing
-- [ ] Configure staging and Cloudflare Pages hosting (intentionally deferred)
+- [ ] End-to-end tests with invited staff accounts (blocked until Auth invitations are accepted)
+- [ ] Accessibility and mobile-browser testing (requires real browser/device pass)
+- [ ] Configure staging and Cloudflare Pages hosting (intentionally deferred by owner)
 - [ ] Obtain explicit production-release approval before deploying
 - [ ] Keep main branch untouched until review/approval
