@@ -152,9 +152,13 @@ tr:hover td{background:#fbfdfb}
    <button data-page="leads">Lead Center</button>
    <button data-page="customers">Customers</button>
    <button data-page="quotes">Quote Studio</button>
+   <button data-page="itineraries">Itinerary Desk</button>
    <button data-page="bookings">Bookings</button>
    <button data-page="suppliers">Suppliers & DMCs</button>
    <button data-page="finance">Finance</button>
+   <button data-page="approvals">Approvals</button>
+   <button data-page="documents">Documents</button>
+   <button data-page="team">Team Admin</button>
    <button data-page="tasks">Team Tasks</button>
   </nav>
   <div class="navlabel" style="margin-top:18px">COMPANY</div>
@@ -181,7 +185,7 @@ const SUPABASE_URL = "https://dmxoxyraeiohtkksfypv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JDst5ykhvtCKrk4wBHgYsg_I3JRxVLz";
 const COMPANY_ID = "61430248-9dc4-4eb1-93b8-c6efb4dedc9d";
 const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-let session=null,user=null,profile=null,page="overview",leads=[],customers=[],quotes=[],bookings=[],suppliers=[],transactions=[],tasks=[];
+let session=null,user=null,profile=null,page="overview",leads=[],customers=[],quotes=[],bookings=[],suppliers=[],transactions=[],tasks=[],itineraries=[],approvals=[],documents=[],staff=[],teams=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0));
@@ -209,9 +213,14 @@ async function refreshAll(){
     ["bookings","id,booking_reference,destination,departure_date,return_date,travellers,status,selling_price_inr,created_at","created_at"],
     ["suppliers","id,legal_name,trading_name,country,city,supplier_type,email,phone,status,services","created_at"],
     ["financial_transactions","id,transaction_type,description,amount_inr,status,fx_rate_date,created_at","created_at"],
-    ["tasks","id,title,department,due_at,status,assigned_to,created_at","created_at"]
+    ["tasks","id,title,department,due_at,status,assigned_to,created_at","created_at"],
+    ["itineraries","id,title,destination,start_date,end_date,status,quote_id,booking_id,created_at","created_at"],
+    ["approval_requests","id,entity_type,entity_id,requested_by,assigned_approver,status,decision_note,created_at","created_at"],
+    ["documents","id,file_name,mime_type,file_size_bytes,sensitivity,storage_path,created_at","created_at"],
+    ["staff_profiles","id,full_name,work_email,job_title,employment_status","full_name"],
+    ["teams","id,name,description,manager_id,is_active","name"]
   ];
-  for(const [table,select,order] of specs){const {data,error}=await sb.from(table).select(select).order(order,{ascending:false}).limit(200);if(error){console.warn(table,error.message);continue;}const rows=data||[];if(table==="leads")leads=rows;else if(table==="customers")customers=rows;else if(table==="quotes")quotes=rows;else if(table==="bookings")bookings=rows;else if(table==="suppliers")suppliers=rows;else if(table==="financial_transactions")transactions=rows;else if(table==="tasks")tasks=rows;}
+  for(const [table,select,order] of specs){const {data,error}=await sb.from(table).select(select).order(order,{ascending:false}).limit(200);if(error){console.warn(table,error.message);continue;}const rows=data||[];if(table==="leads")leads=rows;else if(table==="customers")customers=rows;else if(table==="quotes")quotes=rows;else if(table==="bookings")bookings=rows;else if(table==="suppliers")suppliers=rows;else if(table==="financial_transactions")transactions=rows;else if(table==="tasks")tasks=rows;else if(table==="itineraries")itineraries=rows;else if(table==="approval_requests")approvals=rows;else if(table==="documents")documents=rows;else if(table==="staff_profiles")staff=rows;else if(table==="teams")teams=rows;}
 }
 function heading(title,sub,action=""){return '<div class="heading"><div><div class="crumb">Plan My Paradise / '+esc(title)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div>'+action+'</div>'}
 function table(headers,rows){return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
@@ -229,11 +238,39 @@ function renderLeads(){
 }
 function renderCustomers(){const rows=customers.map(c=>'<tr><td><strong>'+esc(c.full_name)+'</strong></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.email||"—")+'</td><td>'+esc(c.city||"—")+'</td><td>'+esc(c.country||"—")+'</td></tr>').join("");return heading("Customers","Customer records available under your role permissions.",'<button class="btn primary" id="addrecord">＋ Add customer</button>')+'<div class="panel">'+(rows?table(["Name","Phone","Email","City","Country"],rows):'<div class="empty">No customer records yet.</div>')+'</div>'}
 function renderGeneric(title,sub,data,headers,fields){const rows=data.map(x=>'<tr>'+fields.map(f=>'<td>'+esc(f==="amount_inr"?money(x[f]):x[f]??"—")+'</td>').join("")+'</tr>').join("");return heading(title,sub)+(rows?table(headers,rows):'<div class="panel empty">No records available in this workspace yet.</div>')}
+function renderItineraries(){
+ const rows=itineraries.map(i=>'<tr><td><strong>'+esc(i.title)+'</strong></td><td>'+esc(i.destination)+'</td><td>'+date(i.start_date)+' – '+date(i.end_date)+'</td><td>'+badge(i.status)+'</td><td><button class="btn" data-days="'+i.id+'">Manage days</button></td></tr>').join("");
+ return heading("Itinerary Desk","Build day-by-day travel plans linked to a quote or booking.",'<button class="btn primary" id="addrecord">＋ New itinerary</button>')+'<div class="panel">'+(rows?table(["Itinerary","Destination","Travel dates","Status","Actions"],rows):'<div class="empty">No itineraries yet. Create your first itinerary.</div>')+'</div>';
+}
+function renderApprovals(){
+ const rows=approvals.map(a=>'<tr><td>'+esc(a.entity_type)+'</td><td><code>'+esc(a.entity_id.slice(0,8))+'</code></td><td>'+badge(a.status)+'</td><td>'+date(a.created_at?.slice(0,10))+'</td><td>'+(a.status==="Pending"&&a.requested_by!==user.id?'<button class="btn" data-approve="'+a.id+'" data-choice="Approved">Approve</button> <button class="btn" data-approve="'+a.id+'" data-choice="Rejected">Reject</button>':'—')+'</td></tr>').join("");
+ return heading("Approval Queue","Independent approvals for quotes, expenses, refunds, payments and bookings.")+'<div class="panel">'+(rows?table(["Type","Record","Status","Requested","Decision"],rows):'<div class="empty">No approval requests are visible.</div>')+'</div>';
+}
+function renderDocuments(){
+ const rows=documents.map(d=>'<tr><td><strong>'+esc(d.file_name)+'</strong></td><td>'+esc(d.mime_type||"—")+'</td><td>'+esc(d.sensitivity)+'</td><td>'+date(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-document="'+d.id+'" data-path="'+esc(d.storage_path)+'">Secure view</button></td></tr>').join("");
+ return heading("Document Vault","Private company files. Access is checked by Storage policies and document-level RLS.")+'<div class="status">Allowed: PDF, JPG, PNG, WEBP · Maximum 25 MB. Passport and identity files should be marked Restricted.</div><div class="panel">'+(rows?table(["File","Type","Sensitivity","Uploaded","Access"],rows):'<div class="empty">No documents uploaded yet.</div>')+'</div>';
+}
+function renderTeam(){
+ const rows=staff.map(s=>'<tr><td><strong>'+esc(s.full_name)+'</strong></td><td>'+esc(s.work_email||"—")+'</td><td>'+esc(s.job_title||"—")+'</td><td>'+badge(s.employment_status)+'</td></tr>').join("");
+ const ts=teams.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+esc(t.description||"—")+'</td><td>'+badge(t.is_active?"Active":"Inactive")+'</td></tr>').join("");
+ return heading("Team Administration","View staff and organize operational teams. Staff invitations remain administrator-controlled in Supabase Auth.",'<button class="btn primary" id="addrecord">＋ Create team</button>')+'<div class="panel"><h3>Staff directory</h3>'+(rows?table(["Staff member","Work email","Role title","Status"],rows):'<div class="empty">No staff profiles are visible.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Teams</h3>'+(ts?table(["Team","Description","Status"],ts):'<div class="empty">No teams created.</div>')+'</div>';
+}
+async function openDayForm(itineraryId){
+ const title=prompt("Day title (for example: Arrival in Tashkent):");if(title===null)return;
+ const description=prompt("Day plan / activities:")||"";
+ const day_number=Number(prompt("Day number (1, 2, 3…):","1"));
+ if(!Number.isInteger(day_number)||day_number<1){message("globalmessage","Day number must be a positive whole number.","error");return;}
+ const {error}=await sb.from("itinerary_days").insert({itinerary_id:itineraryId,day_number,title,description});
+ if(error)message("globalmessage","Could not save itinerary day: "+error.message,"error");else{message("globalmessage","Itinerary day saved.","ok");await refreshAll();render();}
+}
 function renderProfile(){return heading("My Profile","Your authenticated staff identity and company membership.")+'<div class="panel"><p><strong>Name:</strong> '+esc(profile.full_name)+'</p><p><strong>Role title:</strong> '+esc(profile.job_title)+'</p><p><strong>Email:</strong> '+esc(profile.work_email||user.email)+'</p><p><strong>Employment:</strong> '+badge(profile.employment_status)+'</p><p class="muted">Company-scoped access is enforced by Supabase Row Level Security, not by this page.</p></div>'}
-function render(){let html=page==="overview"?renderOverview():page==="leads"?renderLeads():page==="customers"?renderCustomers():page==="quotes"?renderGeneric("Quote Studio","Draft and issued quotations.",quotes,["Quote #","Version","Status","Cost INR","Selling INR","Margin"],["quote_number","version","status","cost_inr","selling_price_inr","gross_margin_pct"]):page==="bookings"?renderGeneric("Bookings","Confirmed travel files and service delivery.",bookings,["Reference","Destination","Departure","Pax","Status","Selling INR"],["booking_reference","destination","departure_date","travellers","status","selling_price_inr"]):page==="suppliers"?renderGeneric("Suppliers & DMCs","Ground handlers, hotels and service partners.",suppliers,["Supplier","Country","Type","Email","Status"],["legal_name","country","supplier_type","email","status"]):page==="finance"?renderGeneric("Finance","Financial records visible to your finance permissions.",transactions,["Type","Description","INR","Status","Rate date"],["transaction_type","description","amount_inr","status","fx_rate_date"]):page==="tasks"?renderGeneric("Team Tasks","Operational and follow-up tasks assigned to you or your permitted team.",tasks,["Task","Department","Due","Status"],["title","department","due_at","status"]):renderProfile();
+function render(){let html=page==="overview"?renderOverview():page==="leads"?renderLeads():page==="customers"?renderCustomers():page==="quotes"?renderGeneric("Quote Studio","Draft and issued quotations.",quotes,["Quote #","Version","Status","Cost INR","Selling INR","Margin"],["quote_number","version","status","cost_inr","selling_price_inr","gross_margin_pct"]):page==="bookings"?renderGeneric("Bookings","Confirmed travel files and service delivery.",bookings,["Reference","Destination","Departure","Pax","Status","Selling INR"],["booking_reference","destination","departure_date","travellers","status","selling_price_inr"]):page==="suppliers"?renderGeneric("Suppliers & DMCs","Ground handlers, hotels and service partners.",suppliers,["Supplier","Country","Type","Email","Status"],["legal_name","country","supplier_type","email","status"]):page==="finance"?renderGeneric("Finance","Financial records visible to your finance permissions.",transactions,["Type","Description","INR","Status","Rate date"],["transaction_type","description","amount_inr","status","fx_rate_date"]):page==="tasks"?renderGeneric("Team Tasks","Operational and follow-up tasks assigned to you or your permitted team.",tasks,["Task","Department","Due","Status"],["title","department","due_at","status"]):page==="itineraries"?renderItineraries():page==="approvals"?renderApprovals():page==="documents"?renderDocuments():page==="team"?renderTeam():renderProfile();
  $("content").innerHTML=html;
  $("nav").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  const add=$("addrecord");if(add)add.onclick=()=>openForm(page);
+ $("content").querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>openDayForm(b.dataset.days));
+ $("content").querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const note=prompt("Decision note (optional):")||null;const {error}=await sb.from("approval_requests").update({status:b.dataset.choice,decided_by:user.id,decided_at:new Date().toISOString(),decision_note:note}).eq("id",b.dataset.approve);if(error){message("globalmessage","Decision failed: "+error.message,"error");}else{message("globalmessage","Approval decision saved.","ok");await refreshAll();render();}});
+ $("content").querySelectorAll("[data-document]").forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from("pmp-private-documents").createSignedUrl(b.dataset.path,60);if(error){message("globalmessage","Secure document access denied: "+error.message,"error");return;}window.open(data.signedUrl,"_blank","noopener");});
  const search=$("search");if(search)search.oninput=()=>{const q=search.value.toLowerCase();$("content").querySelectorAll("tbody tr").forEach(tr=>tr.style.display=tr.innerText.toLowerCase().includes(q)?"":"none")};
  $("content").querySelectorAll("[data-stage]").forEach(sel=>sel.onchange=async()=>{const id=sel.dataset.stage;const {error}=await sb.from("leads").update({stage:sel.value}).eq("id",id);if(error){message("globalmessage","Could not update stage: "+error.message,"error");await refreshAll();render();}else{const row=leads.find(x=>x.id===id);if(row)row.stage=sel.value;message("globalmessage","Lead stage updated.","ok");}});
 }
@@ -245,6 +282,8 @@ function openForm(type){
  bookings:{title:"Create booking",fields:[["booking_reference","Booking reference","text",true],["destination","Destination","text",true],["departure_date","Departure date","date"],["return_date","Return date","date"],["travellers","Travellers","number",true],["selling_price_inr","Selling price INR","number"]]},
  suppliers:{title:"Add supplier / DMC",fields:[["legal_name","Legal name","text",true],["trading_name","Trading name","text"],["country","Country","text"],["city","City","text"],["supplier_type","Supplier type","select",["DMC","Hotel","Transport","Activity","Airline","Other"]],["email","Email","email"],["phone","Phone","tel"],["website","Website","url"]]},
  tasks:{title:"Create task",fields:[["title","Task title","text",true],["department","Department","select",["Sales","Operations","Accounts","Management"]],["due_at","Due date/time","datetime-local"],["description","Description","textarea"]]},
+ itineraries:{title:"Create itinerary",fields:[["title","Itinerary title","text",true],["destination","Destination","text",true],["start_date","Start date","date"],["end_date","End date","date"],["status","Status","select",["Draft","In review","Approved","Shared"]]]},
+ team:{title:"Create team",fields:[["name","Team name","text",true],["description","Description","text"],["manager_id","Manager user UUID (optional)","text"]]},
  finance:{title:"Prepare finance record",fields:[["transaction_type","Type","select",["Income","Expense","Refund","Commission"]],["description","Description","text",true],["original_amount","Original amount","number",true],["original_currency","Currency","select",["INR","USD","EUR","RUB","AED"]],["fx_to_inr","FX rate to INR","number",true],["fx_rate_date","FX rate date","date",true]]}
  };
  const cfg=forms[type];if(!cfg)return;
