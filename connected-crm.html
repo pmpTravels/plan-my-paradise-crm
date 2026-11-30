@@ -185,7 +185,7 @@ const SUPABASE_URL = "https://dmxoxyraeiohtkksfypv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JDst5ykhvtCKrk4wBHgYsg_I3JRxVLz";
 const COMPANY_ID = "61430248-9dc4-4eb1-93b8-c6efb4dedc9d";
 const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-let session=null,user=null,profile=null,roleCode=null,page="overview",leads=[],customers=[],quotes=[],bookings=[],suppliers=[],transactions=[],tasks=[],itineraries=[],itineraryDays=[],approvals=[],documents=[],staff=[],teams=[];
+let session=null,user=null,profile=null,roleCode=null,page="overview",leads=[],customers=[],quotes=[],bookings=[],suppliers=[],transactions=[],tasks=[],itineraries=[],itineraryDays=[],approvals=[],documents=[],staff=[],teams=[],journalEntries=[],journalLines=[],accounts=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0));
@@ -222,9 +222,12 @@ async function refreshAll(){
     ["approval_requests","id,entity_type,entity_id,requested_by,assigned_approver,status,decision_note,created_at","created_at"],
     ["documents","id,file_name,mime_type,file_size_bytes,sensitivity,storage_path,created_at","created_at"],
     ["staff_profiles","id,full_name,work_email,job_title,employment_status","full_name"],
-    ["teams","id,name,description,manager_id,is_active","name"]
+    ["teams","id,name,description,manager_id,is_active","name"],
+    ["chart_of_accounts","id,account_code,account_name,account_type,normal_balance,is_active","account_code"],
+    ["journal_entries","id,financial_transaction_id,entry_date,description,posted_by,posted_at,reversal_of","posted_at"],
+    ["journal_lines","id,journal_entry_id,account_id,debit_inr,credit_inr,memo","created_at"]
   ];
-  for(const [table,select,order] of specs){const {data,error}=await sb.from(table).select(select).order(order,{ascending:false}).limit(200);if(error){console.warn(table,error.message);continue;}const rows=data||[];if(table==="leads")leads=rows;else if(table==="customers")customers=rows;else if(table==="quotes")quotes=rows;else if(table==="bookings")bookings=rows;else if(table==="suppliers")suppliers=rows;else if(table==="financial_transactions")transactions=rows;else if(table==="tasks")tasks=rows;else if(table==="itineraries")itineraries=rows;else if(table==="itinerary_days")itineraryDays=rows;else if(table==="approval_requests")approvals=rows;else if(table==="documents")documents=rows;else if(table==="staff_profiles")staff=rows;else if(table==="teams")teams=rows;}
+  for(const [table,select,order] of specs){const {data,error}=await sb.from(table).select(select).order(order,{ascending:false}).limit(200);if(error){console.warn(table,error.message);continue;}const rows=data||[];if(table==="leads")leads=rows;else if(table==="customers")customers=rows;else if(table==="quotes")quotes=rows;else if(table==="bookings")bookings=rows;else if(table==="suppliers")suppliers=rows;else if(table==="financial_transactions")transactions=rows;else if(table==="tasks")tasks=rows;else if(table==="itineraries")itineraries=rows;else if(table==="itinerary_days")itineraryDays=rows;else if(table==="approval_requests")approvals=rows;else if(table==="documents")documents=rows;else if(table==="staff_profiles")staff=rows;else if(table==="teams")teams=rows;else if(table==="chart_of_accounts")accounts=rows;else if(table==="journal_entries")journalEntries=rows;else if(table==="journal_lines")journalLines=rows;}
 }
 function heading(title,sub,action=""){return '<div class="heading"><div><div class="crumb">Plan My Paradise / '+esc(title)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div>'+action+'</div>'}
 function table(headers,rows){return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
@@ -252,7 +255,8 @@ function renderApprovals(){
 }
 function renderFinance(){
  const rows=transactions.map(t=>'<tr><td>'+esc(t.transaction_type)+'</td><td>'+esc(t.description)+'</td><td>'+money(t.amount_inr)+'</td><td>'+badge(t.status)+'</td><td>'+date(t.fx_rate_date)+'</td><td>'+(t.status==="Draft"?'<button class="btn" data-submit="'+t.id+'">Send for approval</button>':t.status==="Approved"?'<button class="btn primary" data-post="'+t.id+'" data-type="'+esc(t.transaction_type)+'">Post to ledger</button>':t.status==="Posted"?'<button class="btn" data-reverse="'+t.id+'">Reverse</button>':"—")+'</td></tr>').join("");
- return heading("Finance","Prepare records, obtain independent approval, then post balanced journal entries.",'<button class="btn primary" id="addrecord">＋ Prepare transaction</button>')+'<div class="panel">'+(rows?table(["Type","Description","Amount","Status","Rate date","Action"],rows):'<div class="empty">No finance records available.</div>')+'</div>';
+ const ledgerRows=journalEntries.map(j=>{const lines=journalLines.filter(l=>l.journal_entry_id===j.id);const summary=lines.map(l=>{const a=accounts.find(x=>x.id===l.account_id);return esc(a?.account_code||"Account")+" "+(Number(l.debit_inr)>0?"Dr "+money(l.debit_inr):"Cr "+money(l.credit_inr));}).join(" · ");return '<tr><td>'+date(j.entry_date)+'</td><td><code>'+esc(j.id.slice(0,8))+'</code></td><td>'+esc(j.description)+'</td><td>'+summary+'</td><td>'+(j.reversal_of?"Reversal":"Original")+'</td></tr>';}).join("");
+ return heading("Finance","Prepare records, obtain independent approval, then post balanced journal entries.",'<button class="btn primary" id="addrecord">＋ Prepare transaction</button>')+'<div class="panel">'+(rows?table(["Type","Description","Amount","Status","Rate date","Action"],rows):'<div class="empty">No finance records available.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Posted ledger</h3>'+(ledgerRows?table(["Date","Entry","Description","Debit / credit lines","Kind"],ledgerRows):'<div class="empty">No journal entries posted yet.</div>')+'</div>';
 }
 function renderDocuments(){
  const rows=documents.map(d=>'<tr><td><strong>'+esc(d.file_name)+'</strong></td><td>'+esc(d.mime_type||"—")+'</td><td>'+esc(d.sensitivity)+'</td><td>'+date(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-document="'+d.id+'" data-path="'+esc(d.storage_path)+'">Secure view</button></td></tr>').join("");
