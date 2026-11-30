@@ -42,7 +42,9 @@
 - [x] bootstrap-md Edge Function deployed with JWT verification
 - [x] Connected frontend uses publishable key only
 - [x] Managing Director Auth account confirmed; active staff profile and managing_director role verified in Supabase
-- [ ] Enforce MFA for management and finance accounts (MD currently has no verified MFA factor)
+- [x] Enforce AAL2 for finance, approvals, restricted documents and sensitive staff/access writes through restrictive RLS policies
+- [x] Add TOTP enrollment and login challenge to the connected staff portal
+- [ ] Managing Director must enrol a verified authenticator factor (currently 0 verified factors)
 - [x] Add staff directory and team creation UI
 - [ ] Send staff invitations through Supabase Auth (Auth admin action unavailable in connected tools; administrator action required)
 
@@ -61,7 +63,7 @@
 ## Release
 - [x] Versioned migrations applied and migration history verified
 - [x] Security and health advisors rerun after ledger migrations
-- [ ] Enable leaked-password protection (Supabase Security Advisor warning remains)
+- [ ] Leaked-password protection is not available on the current Free plan; Security Advisor warning remains unless the plan is upgraded
 - [ ] End-to-end tests with staff accounts (MD Auth profile exists; CEO and staff test accounts still required)
 - [ ] Accessibility and mobile-browser testing (requires real browser/device pass)
 - [ ] Configure staging and Cloudflare Pages hosting (intentionally deferred by owner)
