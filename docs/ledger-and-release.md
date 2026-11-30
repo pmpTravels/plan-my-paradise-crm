@@ -22,8 +22,8 @@
 These are defaults only. The accounts team/CA must confirm the correct accounting treatment for each real transaction before posting. GST/TCS compliance is not represented by this ledger.
 
 ## Remaining release gates
-1. Complete MFA enrolment for MD/CEO/accounts users and configure enforcement in Supabase Auth.
-2. Enable leaked-password protection in Supabase Auth.
+1. AAL2 is enforced in database policies for finance, approvals, restricted documents and sensitive staff/access writes. MD/CEO/accounts users must enrol TOTP in the connected app's My Profile page.
+2. Leaked-password protection is not available on the current Free plan according to current Supabase pricing; this warning remains unless the project plan is upgraded.
 3. Complete authenticated browser tests for every role, including cross-company denial and storage access.
 4. Test a full quote-to-booking-to-finance workflow with approved dummy records, then verify journal balance and reversal.
 5. Run accessibility and mobile-browser checks.
