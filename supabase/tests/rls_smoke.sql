@@ -46,3 +46,30 @@ begin
 end;
 $tenant_test$;
 rollback;
+
+
+-- Double-entry ledger hardening.
+select
+  (select count(*) from pg_tables where schemaname='public' and tablename in ('chart_of_accounts','journal_entries','journal_lines') and rowsecurity) as ledger_rls_tables,
+  (select count(*) from public.chart_of_accounts) as seeded_chart_accounts,
+  (select count(*) from pg_trigger where tgname in ('journal_entries_immutable','journal_lines_immutable') and not tgisinternal) as immutable_ledger_triggers,
+  has_table_privilege('anon','public.journal_entries','SELECT') as anon_can_read_ledger,
+  has_table_privilege('authenticated','public.journal_entries','INSERT') as authenticated_can_insert_ledger,
+  has_function_privilege('anon','public.post_financial_transaction(uuid,text,text)','EXECUTE') as anon_can_post_ledger,
+  has_function_privilege('authenticated','public.post_financial_transaction(uuid,text,text)','EXECUTE') as authenticated_can_call_post_rpc;
+
+-- Sensitive operations must require AAL2 in restrictive policies.
+select tablename,policyname,permissive,cmd
+from pg_policies
+where schemaname='public' and policyname like '%aal2%'
+order by tablename,policyname;
+
+-- Finance journal integrity: every entry must net to zero.
+select e.id,e.description,
+       coalesce(sum(l.debit_inr),0) as total_debits_inr,
+       coalesce(sum(l.credit_inr),0) as total_credits_inr,
+       coalesce(sum(l.debit_inr),0)-coalesce(sum(l.credit_inr),0) as difference_inr
+from public.journal_entries e
+left join public.journal_lines l on l.journal_entry_id=e.id
+group by e.id,e.description
+having coalesce(sum(l.debit_inr),0)<>coalesce(sum(l.credit_inr),0);
