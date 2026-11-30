@@ -244,16 +244,43 @@ function renderItineraries(){
 }
 function renderApprovals(){
  const rows=approvals.map(a=>'<tr><td>'+esc(a.entity_type)+'</td><td><code>'+esc(a.entity_id.slice(0,8))+'</code></td><td>'+badge(a.status)+'</td><td>'+date(a.created_at?.slice(0,10))+'</td><td>'+(a.status==="Pending"&&a.requested_by!==user.id?'<button class="btn" data-approve="'+a.id+'" data-choice="Approved">Approve</button> <button class="btn" data-approve="'+a.id+'" data-choice="Rejected">Reject</button>':'—')+'</td></tr>').join("");
- return heading("Approval Queue","Independent approvals for quotes, expenses, refunds, payments and bookings.")+'<div class="panel">'+(rows?table(["Type","Record","Status","Requested","Decision"],rows):'<div class="empty">No approval requests are visible.</div>')+'</div>';
+ return heading("Approval Queue","Independent approvals for quotes, expenses, refunds, payments and bookings.",'<button class="btn primary" id="requestapproval">＋ Request approval</button>')+'<div class="panel">'+(rows?table(["Type","Record","Status","Requested","Decision"],rows):'<div class="empty">No approval requests are visible.</div>')+'</div>';
 }
 function renderDocuments(){
  const rows=documents.map(d=>'<tr><td><strong>'+esc(d.file_name)+'</strong></td><td>'+esc(d.mime_type||"—")+'</td><td>'+esc(d.sensitivity)+'</td><td>'+date(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-document="'+d.id+'" data-path="'+esc(d.storage_path)+'">Secure view</button></td></tr>').join("");
- return heading("Document Vault","Private company files. Access is checked by Storage policies and document-level RLS.")+'<div class="status">Allowed: PDF, JPG, PNG, WEBP · Maximum 25 MB. Passport and identity files should be marked Restricted.</div><div class="panel">'+(rows?table(["File","Type","Sensitivity","Uploaded","Access"],rows):'<div class="empty">No documents uploaded yet.</div>')+'</div>';
+ return heading("Document Vault","Private company files. Access is checked by Storage policies and document-level RLS.",'<button class="btn primary" id="uploaddocument">＋ Upload document</button>')+'<div class="status">Allowed: PDF, JPG, PNG, WEBP · Maximum 25 MB. Passport and identity files should be marked Restricted.</div><div class="panel">'+(rows?table(["File","Type","Sensitivity","Uploaded","Access"],rows):'<div class="empty">No documents uploaded yet.</div>')+'</div>';
 }
 function renderTeam(){
  const rows=staff.map(s=>'<tr><td><strong>'+esc(s.full_name)+'</strong></td><td>'+esc(s.work_email||"—")+'</td><td>'+esc(s.job_title||"—")+'</td><td>'+badge(s.employment_status)+'</td></tr>').join("");
  const ts=teams.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+esc(t.description||"—")+'</td><td>'+badge(t.is_active?"Active":"Inactive")+'</td></tr>').join("");
  return heading("Team Administration","View staff and organize operational teams. Staff invitations remain administrator-controlled in Supabase Auth.",'<button class="btn primary" id="addrecord">＋ Create team</button>')+'<div class="panel"><h3>Staff directory</h3>'+(rows?table(["Staff member","Work email","Role title","Status"],rows):'<div class="empty">No staff profiles are visible.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Teams</h3>'+(ts?table(["Team","Description","Status"],ts):'<div class="empty">No teams created.</div>')+'</div>';
+}
+async function requestApproval(){
+ const entity_type=prompt("Approval type: Quote, Payment, Expense, Refund, or Booking","Quote");if(!entity_type)return;
+ if(!["Quote","Payment","Expense","Refund","Booking"].includes(entity_type)){message("globalmessage","Choose a supported approval type.","error");return;}
+ const entity_id=prompt("Paste the related record UUID:");if(!entity_id)return;
+ if(!/^[0-9a-f-]{36}$/i.test(entity_id)){message("globalmessage","Enter a valid UUID.","error");return;}
+ const note=prompt("Request note (optional):")||null;
+ const {error}=await sb.from("approval_requests").insert({company_id:profile.company_id,entity_type,entity_id,requested_by:user.id,decision_note:note,status:"Pending"});
+ if(error)message("globalmessage","Approval request could not be created: "+error.message,"error");else{message("globalmessage","Approval request submitted.","ok");await refreshAll();render();}
+}
+async function uploadDocument(){
+ const kind=prompt("Attach document to: Customer, Lead, Quote, Booking, Supplier, or Financial transaction","Booking");if(!kind)return;
+ const relation={"Customer":"customer_id","Lead":"lead_id","Quote":"quote_id","Booking":"booking_id","Supplier":"supplier_id","Financial transaction":"financial_transaction_id"}[kind];
+ if(!relation){message("globalmessage","Unsupported record type.","error");return;}
+ const entity_id=prompt("Paste the related record UUID:");if(!entity_id)return;
+ if(!/^[0-9a-f-]{36}$/i.test(entity_id)){message("globalmessage","Enter a valid UUID.","error");return;}
+ const sensitivity=prompt("Sensitivity: Internal, Confidential, or Restricted","Internal");if(!["Internal","Confidential","Restricted"].includes(sensitivity)){message("globalmessage","Choose a valid sensitivity.","error");return;}
+ const picker=document.createElement("input");picker.type="file";picker.accept="application/pdf,image/jpeg,image/png,image/webp";
+ picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;if(file.size>25*1024*1024){message("globalmessage","File exceeds 25 MB.","error");return;}if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type)){message("globalmessage","Only PDF, JPG, PNG and WEBP files are allowed.","error");return;}
+ const path=profile.company_id+"/"+user.id+"/"+crypto.randomUUID()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error:upErr}=await sb.storage.from("pmp-private-documents").upload(path,file,{contentType:file.type,upsert:false});
+ if(upErr){message("globalmessage","Upload failed: "+upErr.message,"error");return;}
+ const row={company_id:profile.company_id,storage_path:path,file_name:file.name,mime_type:file.type,file_size_bytes:file.size,sensitivity,uploaded_by:user.id,[relation]:entity_id};
+ const {error}=await sb.from("documents").insert(row);
+ if(error){message("globalmessage","File uploaded but its metadata was not saved. Contact an administrator; do not upload it again yet. "+error.message,"error");return;}
+ message("globalmessage","Private document uploaded and indexed.","ok");await refreshAll();render();
+ };picker.click();
 }
 async function openDayForm(itineraryId){
  const title=prompt("Day title (for example: Arrival in Tashkent):");if(title===null)return;
@@ -268,6 +295,8 @@ function render(){let html=page==="overview"?renderOverview():page==="leads"?ren
  $("content").innerHTML=html;
  $("nav").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  const add=$("addrecord");if(add)add.onclick=()=>openForm(page);
+ const requestBtn=$("requestapproval");if(requestBtn)requestBtn.onclick=()=>requestApproval();
+ const uploadBtn=$("uploaddocument");if(uploadBtn)uploadBtn.onclick=()=>uploadDocument();
  $("content").querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>openDayForm(b.dataset.days));
  $("content").querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const note=prompt("Decision note (optional):")||null;const {error}=await sb.from("approval_requests").update({status:b.dataset.choice,decided_by:user.id,decided_at:new Date().toISOString(),decision_note:note}).eq("id",b.dataset.approve);if(error){message("globalmessage","Decision failed: "+error.message,"error");}else{message("globalmessage","Approval decision saved.","ok");await refreshAll();render();}});
  $("content").querySelectorAll("[data-document]").forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from("pmp-private-documents").createSignedUrl(b.dataset.path,60);if(error){message("globalmessage","Secure document access denied: "+error.message,"error");return;}window.open(data.signedUrl,"_blank","noopener");});
