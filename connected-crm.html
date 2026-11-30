@@ -144,6 +144,7 @@ tr:hover td{background:#fbfdfb}
   <p class="hint">Access is invitation-only. Public registration is disabled. If you have not accepted your Supabase invitation, ask an administrator to send it first.</p>
  </div>
 </section>
+<section id="mfascreen" class="authscreen hidden"><div class="authcard"><h1>Verify your authenticator</h1><p>Enter the six-digit code from your authenticator app.</p><div id="mfamessage" class="status hidden"></div><form id="mfacodeform"><div class="field"><label>Authenticator code</label><input id="mfacode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button class="btn primary" style="width:100%" type="submit">Verify and continue</button></form></div></section>
 <div id="workspace" class="layout hidden">
  <aside>
   <div class="navlabel">WORKSPACE</div>
@@ -193,7 +194,22 @@ const date=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit
 function message(el,text,type=""){const node=$(el);node.textContent=text;node.className="status "+type;node.classList.remove("hidden")}
 function clearMessage(el){$(el).classList.add("hidden")}
 function badge(v){let cls=["Confirmed","Completed","Approved","Active"].includes(v)?"green":["Lost","Cancelled","Rejected","Blocked"].includes(v)?"red":["New","Draft","Pending Approval","Follow-up"].includes(v)?"gold":"";return '<span class="pill '+cls+'">'+esc(v||"—")+"</span>"}
-function showAuth(){ $("authscreen").classList.remove("hidden");$("workspace").classList.add("hidden");if(session){$("signout").classList.remove("hidden");$("userlabel").textContent=session.user.email||"Signed in";}else{$("signout").classList.add("hidden");$("userlabel").textContent="";} }
+function showAuth(){ $("authscreen").classList.remove("hidden");$("mfascreen").classList.add("hidden");$("workspace").classList.add("hidden");if(session){$("signout").classList.remove("hidden");$("userlabel").textContent=session.user.email||"Signed in";}else{$("signout").classList.add("hidden");$("userlabel").textContent="";} }
+async function showMfaChallenge(){
+ $("authscreen").classList.add("hidden");$("workspace").classList.add("hidden");$("mfascreen").classList.remove("hidden");
+ const {data,error}=await sb.auth.mfa.listFactors();if(error){message("mfamessage",error.message,"error");return;}
+ const factor=data?.totp?.find(x=>x.status==="verified");if(!factor){message("mfamessage","No verified authenticator is enrolled. Sign out and use My Profile to set one up.","error");return;}
+ const {data:challenge,error:challengeError}=await sb.auth.mfa.challenge({factorId:factor.id});if(challengeError){message("mfamessage",challengeError.message,"error");return;}
+ $("mfacodeform").onsubmit=async e=>{e.preventDefault();const {error:verifyError}=await sb.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code:$("mfacode").value.trim()});if(verifyError){message("mfamessage",verifyError.message,"error");return;}await enterWorkspace();};
+}
+async function setupMfa(){
+ const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Plan My Paradise Staff Portal"});if(error){message("globalmessage",error.message,"error");return;}
+ const modal=document.createElement("div");modal.style.cssText="position:fixed;inset:0;background:#101c2dcc;z-index:30;display:grid;place-items:center;padding:16px";
+ const qr="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(data.totp.qr_code);
+ modal.innerHTML='<div class="panel" style="width:min(520px,100%);text-align:center"><h2>Set up authenticator MFA</h2><p>Scan with Google Authenticator, Microsoft Authenticator, 1Password or Apple Passwords.</p><img alt="Authenticator QR code" src="'+qr+'" style="width:220px;height:220px;max-width:100%;background:white;padding:10px"><p>Manual setup secret:</p><code style="word-break:break-all">'+esc(data.totp.secret)+'</code><form id="mfaverifyform"><div class="field" style="text-align:left"><label>Six-digit verification code</label><input id="mfaverifycode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div class="actions"><button type="button" class="btn" id="mfacancel">Cancel</button><button type="submit" class="btn primary">Verify and enable</button></div></form></div>';
+ document.body.appendChild(modal);$("mfacancel").onclick=()=>modal.remove();
+ $("mfaverifyform").onsubmit=async e=>{e.preventDefault();const {data:challenge,error:challengeError}=await sb.auth.mfa.challenge({factorId:data.id});if(challengeError){message("globalmessage",challengeError.message,"error");return;}const {error:verifyError}=await sb.auth.mfa.verify({factorId:data.id,challengeId:challenge.id,code:$("mfaverifycode").value.trim()});if(verifyError){message("globalmessage",verifyError.message,"error");return;}modal.remove();message("globalmessage","Authenticator MFA enabled.","ok");await enterWorkspace();};
+}
 async function enterWorkspace(){
   $("authscreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("signout").classList.remove("hidden");
   $("userlabel").textContent=user.email||"Signed in";
@@ -206,6 +222,9 @@ async function enterWorkspace(){
   profile=me;
   const {data:roleRow}=await sb.from("user_roles").select("roles(code)").eq("user_id",user.id).limit(1).maybeSingle();
   roleCode=roleRow?.roles?.code||null;
+  const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aal?.nextLevel==="aal2"&&aal.currentLevel!=="aal2"){await showMfaChallenge();return;}
+  $("mfascreen").classList.add("hidden");
   clearMessage("globalmessage");await refreshAll();render();
 }
 async function refreshAll(){
