@@ -4,9 +4,9 @@ Premium internal CRM for Plan My Paradise Travels.
 
 ## Current build
 - index.html — original UI prototype with local browser demo data. Do not use it for live customer information.
-- connected-crm.html — Supabase-authenticated staff workspace connected to the live CRM database, styled throughout in the approved Alpine Chalet luxury theme (forest green, sage, snow white and champagne accents). Includes live lead and customer entry, pipeline-stage updates, quote drafts, bookings, supplier records, finance preparation and tasks.
+- connected-crm.html — Supabase-authenticated staff workspace connected to the live CRM database, styled throughout in the approved Alpine Chalet luxury theme (forest green, sage, snow white and champagne accents). Includes live lead/customer CRUD, quote drafts, bookings, suppliers, tasks, day-by-day itineraries, approval requests/decisions, private document upload and signed viewing, staff/team directory, and finance preparation/approval/posting/reversal.
 - src/types/database.ts — generated TypeScript database types.
-- supabase/migrations/ — versioned business schema, authorization, policy-performance, audit, private-storage and index migrations.
+- supabase/migrations/ — versioned business schema, authorization, policy-performance, audit, private-storage, finance immutability and double-entry ledger migrations.
 - supabase/functions/bootstrap-md/index.ts — one-time, email-allow-listed Managing Director onboarding function.
 
 ## Live backend status
@@ -19,14 +19,16 @@ Supabase project: PostgreSQL 17, Sydney region. The following migrations have be
 6. audit_actor_index — audit actor index.
 7. tenant_integrity_and_approval_authorization — same-company relationship checks and entity-aware approval policies.
 8. finance_approval_immutability — freezes submitted finance details and original approval requests during approval.
+9. immutable_double_entry_financial_ledger — company chart of accounts, journal entries/lines, immutable triggers, posting and reversal functions.
+10. ledger_rpc_api_and_schema_comments — authenticated public API wrappers for controlled posting/reversal and accurate table documentation.
 
-Current verified counts: 26 public tables, all 26 with RLS enabled; 77 public RLS policies; 75 role-permission grants; 14 audit triggers; private document bucket created. Supabase security advisor currently reports zero security findings. Performance advisor has informational unused-index notices because the new tables are not yet populated; no multiple-permissive-policy warning remains.
+Current verified counts: 29 public tables, all 29 with RLS enabled; 3 ledger read policies; 9 seeded chart-of-account rows; 75 role-permission grants; 14 audit triggers; private document bucket created. Ledger tables deny anonymous reads and direct authenticated inserts. Health advisor reports zero findings. Security advisor currently warns that leaked-password protection is disabled; enable it in Supabase Auth before production.
 
 ## Authentication and first account
 - Public sign-up remains disabled; access is invitation-only.
 - The first Managing Director account is allow-listed for arvindpratapsinghs138@gmail.com.
 - When that invited Auth user is created, the database trigger creates the staff profile and assigns the managing_director role. The deployed bootstrap-md Edge Function also handles an Auth account that existed before the trigger was installed.
-- The user must still accept the Supabase invitation and set their password. No password is stored in this repository.
+- The Managing Director Auth account is now confirmed and has an active staff profile with the managing_director role. No password is stored in this repository.
 - Auth dashboard: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv/auth/users
 - Supabase project: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv
 
@@ -46,9 +48,9 @@ To run locally on desktop: clone the feature branch, run python3 -m http.server 
 1. Send/accept the first Auth invitation and verify the Managing Director profile is created.
 2. Sign in to connected-crm.html and run role-specific live CRUD checks with real authenticated sessions.
 3. Complete MFA enforcement for management and finance accounts.
-4. Add the remaining document upload UI, itinerary editor, approval queue and staff/team administration UI.
+4. Complete CEO/operations/accounts test accounts and run role-specific RLS/storage/ledger tests.
 5. Complete accessibility, mobile-browser and backup/restore testing.
-6. Finance remains a controlled transaction-preparation workflow, not a double-entry accounting ledger or tax-compliance system.
+6. The immutable double-entry ledger is implemented. Account mapping, tax treatment and GST/TCS reporting still require CA review.
 7. Hosting/deployment is intentionally not performed in this task. main is untouched and the draft PR is not merged.
 
 ## Branch and review
@@ -58,4 +60,4 @@ Development branch: feature/crm-html-foundation
 - Draft PR: https://github.com/pmpTravels/plan-my-paradise-crm/pull/1
 
 ## Finance and compliance
-Amounts are stored as numeric INR values with original-currency and FX snapshots. The current finance module is not a double-entry ledger. No GST/TCS compliance claim is made; tax treatment and statutory reporting require CA review.
+Amounts are stored as numeric INR values with original-currency and FX snapshots. Approved transactions can be posted as balanced debit/credit entries through a permission-checked RPC; posted entries are immutable and corrections use reversal entries. No GST/TCS compliance claim is made; tax treatment and statutory reporting require CA review.
