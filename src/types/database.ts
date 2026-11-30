@@ -64,6 +64,47 @@ export type Database = {
           },
         ]
       }
+      audit_logs: {
+        Row: {
+          actor_id: string | null
+          company_id: string
+          id: string
+          occurred_at: string
+          operation: string
+          record_id: string | null
+          request_id: string | null
+          table_name: string
+        }
+        Insert: {
+          actor_id?: string | null
+          company_id: string
+          id?: string
+          occurred_at?: string
+          operation: string
+          record_id?: string | null
+          request_id?: string | null
+          table_name: string
+        }
+        Update: {
+          actor_id?: string | null
+          company_id?: string
+          id?: string
+          occurred_at?: string
+          operation?: string
+          record_id?: string | null
+          request_id?: string | null
+          table_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_services: {
         Row: {
           booking_id: string
@@ -240,6 +281,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "branches_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chart_of_accounts: {
+        Row: {
+          account_code: string
+          account_name: string
+          account_type: string
+          company_id: string
+          created_at: string
+          id: string
+          is_active: boolean
+          normal_balance: string
+        }
+        Insert: {
+          account_code: string
+          account_name: string
+          account_type: string
+          company_id: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          normal_balance: string
+        }
+        Update: {
+          account_code?: string
+          account_name?: string
+          account_type?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          normal_balance?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chart_of_accounts_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -669,6 +751,119 @@ export type Database = {
             columns: ["itinerary_id"]
             isOneToOne: false
             referencedRelation: "itineraries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_entries: {
+        Row: {
+          company_id: string
+          created_at: string
+          description: string
+          entry_date: string
+          financial_transaction_id: string
+          id: string
+          posted_at: string
+          posted_by: string
+          reversal_of: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          description: string
+          entry_date?: string
+          financial_transaction_id: string
+          id?: string
+          posted_at?: string
+          posted_by: string
+          reversal_of?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          description?: string
+          entry_date?: string
+          financial_transaction_id?: string
+          id?: string
+          posted_at?: string
+          posted_by?: string
+          reversal_of?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_entries_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_financial_transaction_id_fkey"
+            columns: ["financial_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_reversal_of_fkey"
+            columns: ["reversal_of"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_lines: {
+        Row: {
+          account_id: string
+          company_id: string
+          created_at: string
+          credit_inr: number
+          debit_inr: number
+          id: string
+          journal_entry_id: string
+          memo: string | null
+        }
+        Insert: {
+          account_id: string
+          company_id: string
+          created_at?: string
+          credit_inr?: number
+          debit_inr?: number
+          id?: string
+          journal_entry_id: string
+          memo?: string | null
+        }
+        Update: {
+          account_id?: string
+          company_id?: string
+          created_at?: string
+          credit_inr?: number
+          debit_inr?: number
+          id?: string
+          journal_entry_id?: string
+          memo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "chart_of_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
             referencedColumns: ["id"]
           },
         ]
@@ -1446,7 +1641,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      post_financial_transaction: {
+        Args: {
+          p_credit_account_code: string
+          p_debit_account_code: string
+          p_transaction_id: string
+        }
+        Returns: string
+      }
+      reverse_journal_entry: {
+        Args: { p_entry_id: string; p_reason: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
