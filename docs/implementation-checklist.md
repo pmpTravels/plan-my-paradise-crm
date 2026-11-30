@@ -30,7 +30,7 @@
 - [x] Read-only RLS smoke test file added
 - [x] Same-company relationship triggers and approval target checks installed
 - [x] Submitted financial transaction payloads locked during approval
-- [ ] Test all role paths with real Auth sessions and cross-company fixtures (blocked until invited staff accounts exist)
+- [ ] Test all role paths with real Auth sessions and cross-company fixtures (MD account exists; additional role accounts and live browser test still required)
 - [x] Add private document upload UI with file-type/size validation, metadata linkage and short-lived signed download URLs
 - [x] Add company-scoped chart of accounts and immutable double-entry journal
 - [x] Add controlled posting RPC for approved transactions (balanced debit/credit)
@@ -41,8 +41,8 @@
 - [x] One-time allow-listed Managing Director onboarding trigger installed
 - [x] bootstrap-md Edge Function deployed with JWT verification
 - [x] Connected frontend uses publishable key only
-- [ ] Invite the Managing Director email through Supabase Auth (the Auth account is not present yet), accept the email and verify profile creation
-- [ ] Enforce MFA for management and finance accounts
+- [x] Managing Director Auth account confirmed; active staff profile and managing_director role verified in Supabase
+- [ ] Enforce MFA for management and finance accounts (MD currently has no verified MFA factor)
 - [x] Add staff directory and team creation UI
 - [ ] Send staff invitations through Supabase Auth (Auth admin action unavailable in connected tools; administrator action required)
 - [ ] Enforce MFA for management and finance accounts
@@ -61,8 +61,9 @@
 
 ## Release
 - [x] Versioned migrations applied and migration history verified
-- [x] Security and performance advisors rerun
-- [ ] End-to-end tests with invited staff accounts (blocked until Auth invitations are accepted)
+- [x] Security and health advisors rerun after ledger migrations
+- [ ] Enable leaked-password protection (Supabase Security Advisor warning remains)
+- [ ] End-to-end tests with staff accounts (MD Auth profile exists; CEO and staff test accounts still required)
 - [ ] Accessibility and mobile-browser testing (requires real browser/device pass)
 - [ ] Configure staging and Cloudflare Pages hosting (intentionally deferred by owner)
 - [ ] Obtain explicit production-release approval before deploying
