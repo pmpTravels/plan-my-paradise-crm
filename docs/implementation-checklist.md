@@ -2,7 +2,7 @@
 
 ## UI foundation
 - [x] Responsive five-sprint navigation and dashboard prototype
-- [x] Lead, customer, quote, booking, supplier, finance and task workspaces
+- [x] Lead, customer, quote, booking, supplier, finance, task, itinerary, approval, document and team workspaces
 - [x] Four-level access design page
 - [x] Browser-local JSON export/restore in prototype
 - [x] Connected Supabase Auth workspace created in connected-crm.html
@@ -19,13 +19,13 @@
 - [x] Seven system roles and 25 capability codes verified
 - [x] 75 role-permission grants seeded
 - [x] Company-membership and assignment-aware RLS applied to all public tables
-- [x] All 26 public tables have RLS enabled
+- [x] All 29 public tables have RLS enabled
 - [x] Anonymous table privileges revoked
 - [x] Finance maker/checker database constraint and separate approval policy
 - [x] Private document bucket and storage object policies created
 - [x] Audit log table and 14 audit triggers installed
 - [x] updated_at triggers and FK indexes installed
-- [x] Supabase security advisor: zero findings
+- [ ] Supabase security advisor: leaked-password protection warning remains
 - [x] Policy overlap warning removed
 - [x] Read-only RLS smoke test file added
 - [x] Same-company relationship triggers and approval target checks installed
@@ -45,7 +45,6 @@
 - [ ] Enforce MFA for management and finance accounts (MD currently has no verified MFA factor)
 - [x] Add staff directory and team creation UI
 - [ ] Send staff invitations through Supabase Auth (Auth admin action unavailable in connected tools; administrator action required)
-- [ ] Enforce MFA for management and finance accounts
 
 ## Integration
 - [x] Supabase client integration in connected-crm.html
@@ -57,7 +56,7 @@
 - [x] Add approval request and decision queue UI
 - [x] Add team directory and team creation UI
 - [x] Add document upload and secure-view UI
-- [ ] Add backup, restore and data-retention procedures
+- [x] Add manual backup/restore runbook for Free plan; automatic backups and quarterly restore drill remain operational tasks
 
 ## Release
 - [x] Versioned migrations applied and migration history verified
