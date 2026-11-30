@@ -185,7 +185,7 @@ const SUPABASE_URL = "https://dmxoxyraeiohtkksfypv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JDst5ykhvtCKrk4wBHgYsg_I3JRxVLz";
 const COMPANY_ID = "61430248-9dc4-4eb1-93b8-c6efb4dedc9d";
 const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-let session=null,user=null,profile=null,page="overview",leads=[],customers=[],quotes=[],bookings=[],suppliers=[],transactions=[],tasks=[],itineraries=[],itineraryDays=[],approvals=[],documents=[],staff=[],teams=[];
+let session=null,user=null,profile=null,roleCode=null,page="overview",leads=[],customers=[],quotes=[],bookings=[],suppliers=[],transactions=[],tasks=[],itineraries=[],itineraryDays=[],approvals=[],documents=[],staff=[],teams=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0));
@@ -203,7 +203,10 @@ async function enterWorkspace(){
   const {data:me,error:meError}=await sb.from("staff_profiles").select("id,company_id,full_name,job_title,employment_status,work_email").eq("id",user.id).maybeSingle();
   if(meError||!me){showAuth();message("authmessage","Your login is valid, but no active staff profile is assigned yet. The invitation may not have been accepted, or an administrator must finish onboarding.","error");return;}
   if(me.employment_status!=="active"){showAuth();message("authmessage","This staff profile is not active. Contact your administrator.","error");return;}
-  profile=me;clearMessage("globalmessage");await refreshAll();render();
+  profile=me;
+  const {data:roleRow}=await sb.from("user_roles").select("roles(code)").eq("user_id",user.id).limit(1).maybeSingle();
+  roleCode=roleRow?.roles?.code||null;
+  clearMessage("globalmessage");await refreshAll();render();
 }
 async function refreshAll(){
   const specs=[
@@ -258,7 +261,7 @@ function renderDocuments(){
 function renderTeam(){
  const rows=staff.map(s=>'<tr><td><strong>'+esc(s.full_name)+'</strong></td><td>'+esc(s.work_email||"—")+'</td><td>'+esc(s.job_title||"—")+'</td><td>'+badge(s.employment_status)+'</td></tr>').join("");
  const ts=teams.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+esc(t.description||"—")+'</td><td>'+badge(t.is_active?"Active":"Inactive")+'</td></tr>').join("");
- return heading("Team Administration","View staff and organize operational teams. Staff invitations remain administrator-controlled in Supabase Auth.",'<button class="btn primary" id="addrecord">＋ Create team</button>')+'<div class="panel"><h3>Staff directory</h3>'+(rows?table(["Staff member","Work email","Role title","Status"],rows):'<div class="empty">No staff profiles are visible.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Teams</h3>'+(ts?table(["Team","Description","Status"],ts):'<div class="empty">No teams created.</div>')+'</div>';
+ return heading("Team Administration","View staff and organize operational teams. Staff invitations remain administrator-controlled in Supabase Auth.",roleCode==="ceo"?'<button class="btn primary" id="addrecord">＋ Create team</button>':"")+'<div class="panel"><h3>Staff directory</h3>'+(rows?table(["Staff member","Work email","Role title","Status"],rows):'<div class="empty">No staff profiles are visible.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Teams</h3>'+(ts?table(["Team","Description","Status"],ts):'<div class="empty">No teams created.</div>')+'</div>';
 }
 async function requestApproval(){
  const entity_type=prompt("Approval type: Quote, Payment, Expense, Refund, or Booking","Quote");if(!entity_type)return;
@@ -301,7 +304,7 @@ function render(){let html=page==="overview"?renderOverview():page==="leads"?ren
  $("nav").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  const add=$("addrecord");if(add)add.onclick=()=>openForm(page);
  const requestBtn=$("requestapproval");if(requestBtn)requestBtn.onclick=()=>requestApproval();
- $("content").querySelectorAll("[data-submit]").forEach(b=>b.onclick=async()=>{const tx=transactions.find(t=>t.id===b.dataset.submit);const {error}=await sb.from("financial_transactions").update({status:"Pending Approval"}).eq("id",b.dataset.submit);if(error){message("globalmessage","Could not submit transaction: "+error.message,"error");return;}const entity_type=tx?.transaction_type==="Refund"?"Refund":"Expense";const {error:approvalError}=await sb.from("approval_requests").insert({company_id:profile.company_id,entity_type,entity_id:b.dataset.submit,requested_by:user.id,status:"Pending"});if(approvalError){message("globalmessage","Transaction is pending but approval request creation failed: "+approvalError.message,"error");return;}message("globalmessage","Sent for independent approval.","ok");await refreshAll();render();});
+ $("content").querySelectorAll("[data-submit]").forEach(b=>b.onclick=async()=>{const tx=transactions.find(t=>t.id===b.dataset.submit);const {error}=await sb.from("financial_transactions").update({status:"Pending Approval"}).eq("id",b.dataset.submit);if(error){message("globalmessage","Could not submit transaction: "+error.message,"error");return;}const entity_type=tx?.transaction_type==="Refund"?"Refund":tx?.transaction_type==="Expense"?"Expense":"Payment";const {error:approvalError}=await sb.from("approval_requests").insert({company_id:profile.company_id,entity_type,entity_id:b.dataset.submit,requested_by:user.id,status:"Pending"});if(approvalError){message("globalmessage","Transaction is pending but approval request creation failed: "+approvalError.message,"error");return;}message("globalmessage","Sent for independent approval.","ok");await refreshAll();render();});
  $("content").querySelectorAll("[data-post]").forEach(b=>b.onclick=async()=>{const defaults={Income:["1000","4000"],Expense:["5000","1000"],Refund:["5200","1000"],Commission:["1000","4100"]};const [dd,dc]=defaults[b.dataset.type]||["1000","4000"];const debit=prompt("Debit account code (1000 Cash, 1100 Receivables, 5000 Supplier Cost, 5100 Operating Expense, 5200 Refunds):",dd);if(!debit)return;const credit=prompt("Credit account code (2000 Payables, 2100 Customer Advances, 4000 Travel Revenue, 4100 Commission Revenue):",dc);if(!credit)return;const {data,error}=await sb.rpc("post_financial_transaction",{p_transaction_id:b.dataset.post,p_debit_account_code:debit,p_credit_account_code:credit});if(error)message("globalmessage","Posting failed: "+error.message,"error");else{message("globalmessage","Balanced journal entry posted: "+data,"ok");await refreshAll();render();}});
  $("content").querySelectorAll("[data-reverse]").forEach(b=>b.onclick=async()=>{const reason=prompt("Reason for reversing this posted entry:");if(!reason)return;const {data,error}=await sb.from("journal_entries").select("id").eq("financial_transaction_id",b.dataset.reverse).is("reversal_of",null).maybeSingle();if(error||!data){message("globalmessage","Original journal entry could not be located.","error");return;}const {data:rev,error:revErr}=await sb.rpc("reverse_journal_entry",{p_entry_id:data.id,p_reason:reason});if(revErr)message("globalmessage","Reversal failed: "+revErr.message,"error");else{message("globalmessage","Reversal journal posted: "+rev,"ok");await refreshAll();render();}});
  const uploadBtn=$("uploaddocument");if(uploadBtn)uploadBtn.onclick=()=>uploadDocument();
