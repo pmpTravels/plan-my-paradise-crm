@@ -22,13 +22,13 @@ Supabase project: PostgreSQL 17, Sydney region. The following migrations have be
 9. immutable_double_entry_financial_ledger — company chart of accounts, journal entries/lines, immutable triggers, posting and reversal functions.
 10. ledger_rpc_api_and_schema_comments — authenticated public API wrappers for controlled posting/reversal and accurate table documentation.
 
-Current verified counts: 29 public tables, all 29 with RLS enabled; 3 ledger read policies; 9 seeded chart-of-account rows; 75 role-permission grants; 14 audit triggers; private document bucket created. Ledger tables deny anonymous reads and direct authenticated inserts. Health advisor reports zero findings. Security advisor currently warns that leaked-password protection is disabled; enable it in Supabase Auth before production.
+Current verified counts: 29 public tables, all 29 with RLS enabled; 9 seeded chart-of-account rows; 75 role-permission grants; 14 audit triggers; private document bucket created. Ledger tables deny anonymous reads and direct authenticated inserts. Finance, approvals, restricted documents and sensitive administration writes require AAL2. Health advisor reports zero findings; performance advisor reports only unused-index notices on empty tables. Security advisor warns about leaked-password protection, which is not included on the current Free plan.
 
 ## Authentication and first account
 - Public sign-up remains disabled; access is invitation-only.
 - The first Managing Director account is allow-listed for arvindpratapsinghs138@gmail.com.
 - When that invited Auth user is created, the database trigger creates the staff profile and assigns the managing_director role. The deployed bootstrap-md Edge Function also handles an Auth account that existed before the trigger was installed.
-- The Managing Director Auth account is now confirmed and has an active staff profile with the managing_director role. No password is stored in this repository.
+- The Managing Director Auth account is confirmed and has an active staff profile with the managing_director role. The account currently has no verified MFA factor. No password is stored in this repository.
 - Auth dashboard: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv/auth/users
 - Supabase project: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv
 
