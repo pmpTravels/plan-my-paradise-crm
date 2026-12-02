@@ -17,7 +17,7 @@
 - [x] Itinerary-to-booking foreign key and integrity checks
 - [x] Inspect existing company/staff/role/team schema and seeded role records
 - [x] Seven system roles and 25 capability codes verified
-- [x] 75 role-permission grants seeded
+- [x] 77 role-permission grants verified (including Managing Director staff/access administration)
 - [x] Company-membership and assignment-aware RLS applied to all public tables
 - [x] All 29 public tables have RLS enabled
 - [x] Anonymous table privileges revoked
@@ -46,6 +46,7 @@
 - [x] Add TOTP enrollment and login challenge to the connected staff portal
 - [ ] Managing Director must enrol a verified authenticator factor (currently 0 verified factors)
 - [x] Add staff directory and team creation UI
+- [x] Grant Managing Director staff.manage and access.manage; sensitive writes remain AAL2-gated
 - [ ] Send staff invitations through Supabase Auth (Auth admin action unavailable in connected tools; administrator action required)
 
 ## Integration
@@ -54,6 +55,7 @@
 - [x] Preserve the existing Supabase authentication and CRUD JavaScript while updating visual presentation
 - [x] Generated database TypeScript types committed
 - [x] Live CRUD integration for leads, customers, quotes, bookings, suppliers, finance preparation and tasks
+- [x] Add missing create buttons to Quote Studio, Bookings, Suppliers and Team Tasks
 - [x] Add itinerary creation and day editor
 - [x] Add approval request and decision queue UI
 - [x] Add team directory and team creation UI
