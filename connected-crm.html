@@ -144,7 +144,6 @@ tr:hover td{background:#fbfdfb}
   <p class="hint">Access is invitation-only. Public registration is disabled. If you have not accepted your Supabase invitation, ask an administrator to send it first.</p>
  </div>
 </section>
-<section id="mfascreen" class="authscreen hidden"><div class="authcard"><h1>Verify your authenticator</h1><p>Enter the six-digit code from your authenticator app.</p><div id="mfamessage" class="status hidden"></div><form id="mfacodeform"><div class="field"><label>Authenticator code</label><input id="mfacode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button class="btn primary" style="width:100%" type="submit">Verify and continue</button></form></div></section>
 <div id="workspace" class="layout hidden">
  <aside>
   <div class="navlabel">WORKSPACE</div>
@@ -194,22 +193,7 @@ const date=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit
 function message(el,text,type=""){const node=$(el);node.textContent=text;node.className="status "+type;node.classList.remove("hidden")}
 function clearMessage(el){$(el).classList.add("hidden")}
 function badge(v){let cls=["Confirmed","Completed","Approved","Active"].includes(v)?"green":["Lost","Cancelled","Rejected","Blocked"].includes(v)?"red":["New","Draft","Pending Approval","Follow-up"].includes(v)?"gold":"";return '<span class="pill '+cls+'">'+esc(v||"—")+"</span>"}
-function showAuth(){ $("authscreen").classList.remove("hidden");$("mfascreen").classList.add("hidden");$("workspace").classList.add("hidden");if(session){$("signout").classList.remove("hidden");$("userlabel").textContent=session.user.email||"Signed in";}else{$("signout").classList.add("hidden");$("userlabel").textContent="";} }
-async function showMfaChallenge(){
- $("authscreen").classList.add("hidden");$("workspace").classList.add("hidden");$("mfascreen").classList.remove("hidden");
- const {data,error}=await sb.auth.mfa.listFactors();if(error){message("mfamessage",error.message,"error");return;}
- const factor=data?.totp?.find(x=>x.status==="verified");if(!factor){message("mfamessage","No verified authenticator is enrolled. Sign out and use My Profile to set one up.","error");return;}
- const {data:challenge,error:challengeError}=await sb.auth.mfa.challenge({factorId:factor.id});if(challengeError){message("mfamessage",challengeError.message,"error");return;}
- $("mfacodeform").onsubmit=async e=>{e.preventDefault();const {error:verifyError}=await sb.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code:$("mfacode").value.trim()});if(verifyError){message("mfamessage",verifyError.message,"error");return;}await enterWorkspace();};
-}
-async function setupMfa(){
- const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Plan My Paradise Staff Portal"});if(error){message("globalmessage",error.message,"error");return;}
- const modal=document.createElement("div");modal.style.cssText="position:fixed;inset:0;background:#101c2dcc;z-index:30;display:grid;place-items:center;padding:16px";
- const qr="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(data.totp.qr_code);
- modal.innerHTML='<div class="panel" style="width:min(520px,100%);text-align:center"><h2>Set up authenticator MFA</h2><p>Scan with Google Authenticator, Microsoft Authenticator, 1Password or Apple Passwords.</p><img alt="Authenticator QR code" src="'+qr+'" style="width:220px;height:220px;max-width:100%;background:white;padding:10px"><p>Manual setup secret:</p><code style="word-break:break-all">'+esc(data.totp.secret)+'</code><form id="mfaverifyform"><div class="field" style="text-align:left"><label>Six-digit verification code</label><input id="mfaverifycode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><div class="actions"><button type="button" class="btn" id="mfacancel">Cancel</button><button type="submit" class="btn primary">Verify and enable</button></div></form></div>';
- document.body.appendChild(modal);$("mfacancel").onclick=()=>modal.remove();
- $("mfaverifyform").onsubmit=async e=>{e.preventDefault();const {data:challenge,error:challengeError}=await sb.auth.mfa.challenge({factorId:data.id});if(challengeError){message("globalmessage",challengeError.message,"error");return;}const {error:verifyError}=await sb.auth.mfa.verify({factorId:data.id,challengeId:challenge.id,code:$("mfaverifycode").value.trim()});if(verifyError){message("globalmessage",verifyError.message,"error");return;}modal.remove();message("globalmessage","Authenticator MFA enabled.","ok");await enterWorkspace();};
-}
+function showAuth(){ $("authscreen").classList.remove("hidden");$("workspace").classList.add("hidden");if(session){$("signout").classList.remove("hidden");$("userlabel").textContent=session.user.email||"Signed in";}else{$("signout").classList.add("hidden");$("userlabel").textContent="";} }
 async function enterWorkspace(){
   $("authscreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("signout").classList.remove("hidden");
   $("userlabel").textContent=user.email||"Signed in";
@@ -222,9 +206,7 @@ async function enterWorkspace(){
   profile=me;
   const {data:roleRow}=await sb.from("user_roles").select("roles(code)").eq("user_id",user.id).limit(1).maybeSingle();
   roleCode=roleRow?.roles?.code||null;
-  const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(aal?.nextLevel==="aal2"&&aal.currentLevel!=="aal2"){await showMfaChallenge();return;}
-  $("mfascreen").classList.add("hidden");
+  // MFA enrollment/challenge is temporarily disabled in the UI. Database AAL2 policies remain active for sensitive actions.
   clearMessage("globalmessage");await refreshAll();render();
 }
 async function refreshAll(){
@@ -321,12 +303,11 @@ async function openDayForm(itineraryId){
  const {error}=await sb.from("itinerary_days").insert({itinerary_id:itineraryId,day_number,title,description});
  if(error)message("globalmessage","Could not save itinerary day: "+error.message,"error");else{message("globalmessage","Itinerary day saved.","ok");await refreshAll();render();}
 }
-function renderProfile(){return heading("My Profile","Your authenticated staff identity and company membership.")+'<div class="panel"><p><strong>Name:</strong> '+esc(profile.full_name)+'</p><p><strong>Role title:</strong> '+esc(profile.job_title)+'</p><p><strong>Access role:</strong> '+esc(roleCode||"Assigned by administrator")+'</p><p><strong>Email:</strong> '+esc(profile.work_email||user.email)+'</p><p><strong>Employment:</strong> '+badge(profile.employment_status)+'</p><p class="muted">Company-scoped access is enforced by Supabase Row Level Security.</p><button class="btn primary" id="setupmfa">Set up authenticator MFA</button></div>'}
+function renderProfile(){return heading("My Profile","Your authenticated staff identity and company membership.")+'<div class="panel"><p><strong>Name:</strong> '+esc(profile.full_name)+'</p><p><strong>Role title:</strong> '+esc(profile.job_title)+'</p><p><strong>Access role:</strong> '+esc(roleCode||"Assigned by administrator")+'</p><p><strong>Email:</strong> '+esc(profile.work_email||user.email)+'</p><p><strong>Employment:</strong> '+badge(profile.employment_status)+'</p><p class="muted">Company-scoped access is enforced by Supabase Row Level Security. Sensitive finance and administration actions remain MFA-protected.</p></div>'}
 function render(){let html=page==="overview"?renderOverview():page==="leads"?renderLeads():page==="customers"?renderCustomers():page==="quotes"?renderGeneric("Quote Studio","Draft and issued quotations.",quotes,["Quote #","Version","Status","Cost INR","Selling INR","Margin"],["quote_number","version","status","cost_inr","selling_price_inr","gross_margin_pct"],'<button class="btn primary" id="addrecord">＋ Create quote</button>'):page==="bookings"?renderGeneric("Bookings","Confirmed travel files and service delivery.",bookings,["Reference","Destination","Departure","Pax","Status","Selling INR"],["booking_reference","destination","departure_date","travellers","status","selling_price_inr"],'<button class="btn primary" id="addrecord">＋ Create booking</button>'):page==="suppliers"?renderGeneric("Suppliers & DMCs","Ground handlers, hotels and service partners.",suppliers,["Supplier","Country","Type","Email","Status"],["legal_name","country","supplier_type","email","status"],'<button class="btn primary" id="addrecord">＋ Add supplier</button>'):page==="finance"?renderFinance():page==="tasks"?renderGeneric("Team Tasks","Operational and follow-up tasks assigned to you or your permitted team.",tasks,["Task","Department","Due","Status"],["title","department","due_at","status"],'<button class="btn primary" id="addrecord">＋ Create task</button>'):page==="itineraries"?renderItineraries():page==="approvals"?renderApprovals():page==="documents"?renderDocuments():page==="team"?renderTeam():renderProfile();
  $("content").innerHTML=html;
  $("nav").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  const add=$("addrecord");if(add)add.onclick=()=>openForm(page);
- const mfaBtn=$("setupmfa");if(mfaBtn)mfaBtn.onclick=()=>setupMfa();
  const requestBtn=$("requestapproval");if(requestBtn)requestBtn.onclick=()=>requestApproval();
  $("content").querySelectorAll("[data-submit]").forEach(b=>b.onclick=async()=>{const tx=transactions.find(t=>t.id===b.dataset.submit);const {error}=await sb.from("financial_transactions").update({status:"Pending Approval"}).eq("id",b.dataset.submit);if(error){message("globalmessage","Could not submit transaction: "+error.message,"error");return;}const entity_type=tx?.transaction_type==="Refund"?"Refund":tx?.transaction_type==="Expense"?"Expense":"Payment";const {error:approvalError}=await sb.from("approval_requests").insert({company_id:profile.company_id,entity_type,entity_id:b.dataset.submit,requested_by:user.id,status:"Pending"});if(approvalError){message("globalmessage","Transaction is pending but approval request creation failed: "+approvalError.message,"error");return;}message("globalmessage","Sent for independent approval.","ok");await refreshAll();render();});
  $("content").querySelectorAll("[data-post]").forEach(b=>b.onclick=async()=>{const defaults={Income:["1000","4000"],Expense:["5000","1000"],Refund:["5200","1000"],Commission:["1000","4100"]};const [dd,dc]=defaults[b.dataset.type]||["1000","4000"];const debit=prompt("Debit account code (1000 Cash, 1100 Receivables, 5000 Supplier Cost, 5100 Operating Expense, 5200 Refunds):",dd);if(!debit)return;const credit=prompt("Credit account code (2000 Payables, 2100 Customer Advances, 4000 Travel Revenue, 4100 Commission Revenue):",dc);if(!credit)return;const {data,error}=await sb.rpc("post_financial_transaction",{p_transaction_id:b.dataset.post,p_debit_account_code:debit,p_credit_account_code:credit});if(error)message("globalmessage","Posting failed: "+error.message,"error");else{message("globalmessage","Balanced journal entry posted: "+data,"ok");await refreshAll();render();}});
