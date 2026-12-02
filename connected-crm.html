@@ -284,7 +284,7 @@ function renderDocuments(){
 function renderTeam(){
  const rows=staff.map(s=>'<tr><td><strong>'+esc(s.full_name)+'</strong></td><td>'+esc(s.work_email||"—")+'</td><td>'+esc(s.job_title||"—")+'</td><td>'+badge(s.employment_status)+'</td></tr>').join("");
  const ts=teams.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+esc(t.description||"—")+'</td><td>'+badge(t.is_active?"Active":"Inactive")+'</td></tr>').join("");
- return heading("Team Administration","View staff and organize operational teams. Staff invitations remain administrator-controlled in Supabase Auth.",roleCode==="ceo"?'<button class="btn primary" id="addrecord">＋ Create team</button>':"")+'<div class="panel"><h3>Staff directory</h3>'+(rows?table(["Staff member","Work email","Role title","Status"],rows):'<div class="empty">No staff profiles are visible.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Teams</h3>'+(ts?table(["Team","Description","Status"],ts):'<div class="empty">No teams created.</div>')+'</div>';
+ return heading("Team Administration","View staff and organize operational teams. Staff invitations remain administrator-controlled in Supabase Auth.",["ceo","managing_director"].includes(roleCode)?'<button class="btn primary" id="addrecord">＋ Create team</button>':"")+'<div class="panel"><h3>Staff directory</h3>'+(rows?table(["Staff member","Work email","Role title","Status"],rows):'<div class="empty">No staff profiles are visible.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Teams</h3>'+(ts?table(["Team","Description","Status"],ts):'<div class="empty">No teams created.</div>')+'</div>';
 }
 async function requestApproval(){
  const entity_type=prompt("Approval type: Quote, Payment, Expense, Refund, or Booking","Quote");if(!entity_type)return;
