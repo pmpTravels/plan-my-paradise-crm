@@ -23,14 +23,15 @@ Supabase project: PostgreSQL 17, Sydney region. The following migrations have be
 10. ledger_rpc_api_and_schema_comments — authenticated public API wrappers for controlled posting/reversal and accurate table documentation.
 11. ledger_foreign_key_indexes — indexes for the new journal foreign keys.
 12. enforce_aal2_for_sensitive_crm_actions — restrictive AAL2 policies for finance, approvals, restricted documents and sensitive administration.
+13. managing_director_staff_access_permissions — grants the Managing Director staff.manage and access.manage; all sensitive writes remain AAL2-gated.
 
-Current verified counts: 29 public tables, all 29 with RLS enabled; 9 seeded chart-of-account rows; 75 role-permission grants; 14 audit triggers; private document bucket created. Ledger tables deny anonymous reads and direct authenticated inserts. Finance, approvals, restricted documents and sensitive administration writes require AAL2. Health advisor reports zero findings; performance advisor reports only unused-index notices on empty tables. Security advisor warns about leaked-password protection, which is not included on the current Free plan.
+Current verified counts: 29 public tables, all 29 with RLS enabled; 9 seeded chart-of-account rows; 77 role-permission grants; 14 audit triggers; private document bucket created. Ledger tables deny anonymous reads and direct authenticated inserts. Finance, approvals, restricted documents and sensitive administration writes require AAL2. Health advisor reports zero findings; performance advisor reports only unused-index notices on empty tables. Security advisor warns about leaked-password protection, which is not included on the current Free plan.
 
 ## Authentication and first account
 - Public sign-up remains disabled; access is invitation-only.
 - The first Managing Director account is allow-listed for arvindpratapsinghs138@gmail.com.
 - When that invited Auth user is created, the database trigger creates the staff profile and assigns the managing_director role. The deployed bootstrap-md Edge Function also handles an Auth account that existed before the trigger was installed.
-- The Managing Director Auth account is confirmed and has an active staff profile with the managing_director role. The account currently has no verified MFA factor. No password is stored in this repository.
+- The Managing Director Auth account is confirmed and has an active staff profile with the managing_director role and staff/access administration capabilities. The account currently has no verified MFA factor. No password is stored in this repository.
 - Auth dashboard: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv/auth/users
 - Supabase project: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv
 
