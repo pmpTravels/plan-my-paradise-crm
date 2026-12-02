@@ -31,7 +31,7 @@ Current verified counts: 29 public tables, all 29 with RLS enabled; 9 seeded cha
 - Public sign-up remains disabled; access is invitation-only.
 - The first Managing Director account is allow-listed for arvindpratapsinghs138@gmail.com.
 - When that invited Auth user is created, the database trigger creates the staff profile and assigns the managing_director role. The deployed bootstrap-md Edge Function also handles an Auth account that existed before the trigger was installed.
-- The Managing Director Auth account is confirmed and has an active staff profile with the managing_director role and staff/access administration capabilities. The account currently has no verified MFA factor. No password is stored in this repository.
+- The Managing Director Auth account is confirmed and has an active staff profile with the managing_director role and staff/access administration capabilities. Authenticator enrolment/challenge UI has been temporarily removed at the owner's request. Database AAL2 restrictions remain active for finance, approvals, restricted documents and sensitive staff/access changes; those actions remain unavailable until secure MFA is restored. No password is stored in this repository.
 - Auth dashboard: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv/auth/users
 - Supabase project: https://supabase.com/dashboard/project/dmxoxyraeiohtkksfypv
 
@@ -48,11 +48,11 @@ Current verified counts: 29 public tables, all 29 with RLS enabled; 9 seeded cha
 To run locally on desktop: clone the feature branch, run python3 -m http.server 8080 from the repository folder, then open http://localhost:8080/connected-crm.html. A direct file:// open may block remote JavaScript modules.
 
 ## Remaining before daily business use
-1. Managing Director must enrol and verify TOTP MFA from My Profile in the connected app; sensitive operations are already blocked until AAL2.
+1. Authenticator UI is temporarily disabled; database AAL2 protections remain active. Sensitive finance, approval, restricted-document and staff/access writes are blocked until MFA is restored.
 2. Create CEO, operations and accounts test users, then run authenticated role-specific CRUD, cross-company RLS, private Storage and journal posting/reversal tests.
 3. Complete accessibility, keyboard-only, mobile-browser and backup restore-drill testing.
 4. Have the company's CA approve account mappings and GST/TCS treatment before real financial posting.
-5. Hosting/deployment remains intentionally deferred; main is untouched and the draft PR is not merged.
+5. Production hosting is not configured in this repository connection; the current HTML preview is not a production deployment. Main remains untouched until hosting and runtime release checks are complete.
 
 ## Branch and review
 Development branch: feature/crm-html-foundation
