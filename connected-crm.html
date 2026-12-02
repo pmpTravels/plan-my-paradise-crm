@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan My Paradise · Staff CRM</title>
+<style>
+:root{--navy:#24483d;--navy2:#355f50;--gold:#bd9564;--ink:#263a32;--muted:#718078;--line:#e1e9e2;--bg:#f3f7f3;--white:#fff;--green:#34785b;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.top{height:66px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.04em}.brandmark{width:34px;height:34px;border:1px solid var(--gold);color:var(--gold);border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif}.brand small{display:block;font-weight:400;color:#d3d9e2;letter-spacing:0;font-size:11px}.topright{display:flex;align-items:center;gap:14px}.userlabel{font-size:12px;color:#e1e7ef}.btn{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:9px 13px;font-weight:650}.btn.primary{background:var(--navy);border-color:var(--navy);color:white}.btn.gold{background:var(--gold);border-color:var(--gold);color:#294b3d}.btn:disabled{opacity:.5;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:228px 1fr;min-height:calc(100vh - 66px)}aside{background:#fff;border-right:1px solid var(--line);padding:20px 12px}.navlabel{font-size:10px;color:#929baa;letter-spacing:.12em;font-weight:750;padding:12px 12px 6px}.nav{display:flex;flex-direction:column;gap:4px}.nav button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:8px;color:#5b7065;font-weight:600}.nav button.active,.nav button:hover{background:#eaf2eb;color:var(--navy)}.nav button.active{border-left:3px solid var(--gold);padding-left:9px}.main{padding:28px;max-width:1440px;width:100%;margin:0 auto}.crumb{color:var(--muted);font-size:12px;margin-bottom:6px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}.heading h1{font-size:27px;line-height:1.2;margin:0;color:var(--navy)}.heading p{margin:6px 0 0;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 2px 8px #294b3d05}.kpi small{color:var(--muted);font-weight:600}.kpi strong{display:block;font-size:27px;color:var(--navy);margin-top:5px}.kpi em{font-style:normal;font-size:11px;color:var(--muted)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.search{max-width:320px;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:740px;background:#fff}th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#687587;background:#f8f9fb}td{font-size:13px}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.pill{display:inline-flex;border-radius:30px;padding:3px 9px;font-size:11px;font-weight:700;background:#f0f2f6;color:#5b7065}.pill.green{background:#e9f6ef;color:#34785b}.pill.gold{background:#f7f1e5;color:#876a32}.pill.red{background:#fceeee;color:#a53d3d}.empty{padding:40px 20px;text-align:center;color:var(--muted)}.status{padding:10px 12px;border-radius:9px;background:#f3f5f8;color:#5b7065;margin-bottom:14px}.status.error{background:#fff0f0;color:#9c3333}.status.ok{background:#eaf7f0;color:#176b49}
+.authscreen{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:24px}.authcard{background:#fff;border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;padding:30px;box-shadow:0 18px 55px #24483d12}.authcard h1{font-size:25px;color:var(--navy);margin:0 0 4px}.authcard p{color:var(--muted);margin:0 0 22px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.field label{font-size:12px;font-weight:700;color:#485569}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe4eb;border-radius:8px;padding:10px 11px;background:#fff;color:var(--ink)}.field textarea{min-height:80px}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.field.full{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);margin-top:12px}.formpanel{max-width:780px}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.rowlink{color:#47745e;text-decoration:none;font-weight:650}.stage-select{border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff}.footer{font-size:11px;color:#8a94a3;text-align:center;padding:24px}.hidden-file{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}.nav{flex-direction:row;overflow:auto}.navlabel{display:none}.nav button{white-space:nowrap}.main{padding:20px 14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.heading{align-items:flex-start;flex-direction:column}.top{padding:0 14px}.userlabel{display:none}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.kpi strong{font-size:22px}.brand{font-size:12px}.main{padding:16px 10px}.authcard{padding:22px}.fieldgrid{grid-template-columns:1fr}}
+
+/* ALPINE CHALET — Plan My Paradise luxury staff workspace */
+:root{
+ --navy:#24483d;--navy2:#355f50;--gold:#bd9564;--ink:#263a32;--muted:#718078;
+ --line:#e1e9e2;--bg:#f3f7f3;--white:#fff;--green:#34785b;--red:#b54747;
+ --sage:#e9f0e9;--forest:#294f42;--ice:#eaf2f4;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#edf4ee 0,#f5f8f5 280px,#f3f7f3 100%);color:var(--ink)}
+.top{
+ background:linear-gradient(105deg,#203f35 0%,#2c5144 70%,#365f50 100%);
+ border-bottom:1px solid #4d6e60;box-shadow:0 3px 16px #203f351a
+}
+.brandmark{border-color:#d1b185;color:#e4cba7;background:#ffffff0b}
+.brand small{color:#d8e6dd}
+.userlabel{color:#e5eee8}
+.btn{border-color:#dce6dd;border-radius:10px;background:#fff;color:#30483d;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.btn:hover{border-color:#a9c1b0;box-shadow:0 4px 12px #254b3c12;transform:translateY(-1px)}
+.btn.primary{background:#315b4b;border-color:#315b4b;color:#fff}
+.btn.primary:hover{background:#244b3c;border-color:#244b3c}
+.btn.gold{background:#d4b78c;border-color:#d4b78c;color:#294237}
+.btn.gold:hover{background:#c7a779;border-color:#c7a779}
+.layout{background:transparent}
+aside{background:#fbfdfb;border-right:1px solid #dce7dd;box-shadow:3px 0 16px #294b3d08}
+.navlabel{color:#91a096;letter-spacing:.15em}
+.nav{gap:5px}
+.nav button{border-radius:9px;color:#5b7065;transition:background .15s,color .15s}
+.nav button.active,.nav button:hover{background:#eaf2eb;color:#244b3d}
+.nav button.active{border-left:3px solid var(--gold);padding-left:9px;font-weight:750}
+.main{padding-top:24px}
+.heading h1{color:#294d40;letter-spacing:-.025em}
+.heading p,.crumb{color:#77867d}
+.cards{gap:15px}
+.card,.panel{
+ background:#fff;border:1px solid #e1e9e2;border-radius:15px;
+ box-shadow:0 5px 20px #2c503d0a
+}
+.kpi strong{color:#2d5948;letter-spacing:-.035em}
+.kpi small{color:#7b8980}
+.kpi em{color:#8a978e}
+.tablewrap{border-color:#e1e9e2;border-radius:12px}
+table{background:#fff}
+th{background:#f0f5f0;color:#687b6e;border-bottom-color:#e1e9e2}
+td{color:#35483e;border-bottom-color:#edf2ed}
+tr:hover td{background:#fbfdfb}
+.search,.field input,.field select,.field textarea,.stage-select{
+ border:1px solid #dce6dd;border-radius:9px;background:#fff;color:#263a32;
+ transition:border-color .15s,box-shadow .15s
+}
+.search:focus,.field input:focus,.field select:focus,.field textarea:focus,.stage-select:focus{
+ outline:none;border-color:#83a895;box-shadow:0 0 0 3px #83a89524
+}
+.field label{color:#536a5d}
+.rowlink{color:#47745e}
+.rowlink:hover{color:#254b3c;text-decoration:underline}
+.pill{background:#eef2ee;color:#5e7065}
+.pill.green{background:#e8f3eb;color:#34785b}
+.pill.gold{background:#f6efe4;color:#8c6b3f}
+.pill.red{background:#fceeee;color:#a53d3d}
+.status{background:#edf3ee;color:#536b5d}
+.status.error{background:#fff0f0;color:#9c3333}
+.status.ok{background:#e8f4eb;color:#286b49}
+.authscreen{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(145deg,#e9f1e9 0%,#f7faf7 54%,#dce9e1 100%)
+}
+.authscreen:before,.authscreen:after{content:"";position:absolute;z-index:-1;bottom:-85px;width:58%;height:250px;clip-path:polygon(0 100%,46% 0,100% 100%)}
+.authscreen:before{left:-7%;background:#bfd0c3;opacity:.58}
+.authscreen:after{right:-8%;background:#91ad9c;opacity:.42;transform:scaleX(-1)}
+.authcard{
+ border:1px solid #dce7dd;border-radius:20px;
+ box-shadow:0 20px 65px #24483d17
+}
+.authcard h1{color:#294d40}
+.authcard .brandmark{background:#315b4b;color:#e4cba7}
+.hint{color:#7b8980}
+.footer{color:#8a988e}
+.alpine-banner{
+ min-height:142px;position:relative;isolation:isolate;overflow:hidden;
+ display:flex;align-items:center;margin:0 0 23px;padding:23px 28px;
+ border:1px solid #d8e5da;border-radius:17px;
+ background:linear-gradient(105deg,#e7f0e8 0%,#f4f7f0 53%,#dce9e2 100%);
+ box-shadow:0 5px 20px #294b3d08
+}
+.alpine-banner-copy{position:relative;z-index:2;max-width:58%}
+.alpine-eyebrow{display:block;color:#648071;font-size:9px;font-weight:800;letter-spacing:.18em;margin-bottom:7px}
+.alpine-banner h2{font:600 clamp(21px,2.2vw,29px)/1.1 Georgia,serif;color:#294d40;margin:0 0 7px;letter-spacing:-.025em}
+.alpine-banner p{font-size:12px;color:#718078;margin:0}
+.alpine-mountains{position:absolute;inset:0 0 0 42%;overflow:hidden;z-index:1;pointer-events:none}
+.alpine-sun{position:absolute;right:24%;top:22px;width:48px;height:48px;border-radius:50%;background:#e5d1ad;opacity:.9}
+.alpine-peak{position:absolute;bottom:-55px;width:0;height:0;border-left:165px solid transparent;border-right:165px solid transparent}
+.alpine-peak.back{right:2%;border-bottom:180px solid #b7c9bc}
+.alpine-peak.mid{right:25%;bottom:-64px;border-left-width:150px;border-right-width:150px;border-bottom:157px solid #86a895}
+.alpine-peak.front{right:-13%;bottom:-85px;border-left-width:180px;border-right-width:180px;border-bottom:150px solid #4c7662}
+.alpine-treeline{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(90deg,#a6bca9,#426c56);opacity:.75}
+.alpine-banner .alpine-tagline{display:inline-flex;margin-top:12px;padding:5px 9px;border-radius:30px;background:#ffffffb8;color:#52715f;font-size:9px;font-weight:700;letter-spacing:.04em}
+.modal,.modal-card{border-radius:16px}
+@media(max-width:900px){
+ .alpine-banner{min-height:128px;padding:20px}
+ .alpine-mountains{left:48%;opacity:.85}
+}
+@media(max-width:520px){
+ .alpine-banner{min-height:122px;padding:17px 15px}
+ .alpine-banner-copy{max-width:78%}
+ .alpine-banner h2{font-size:21px}
+ .alpine-banner p{font-size:11px;max-width:240px}
+ .alpine-mountains{left:38%;opacity:.38}
+ .alpine-sun{width:35px;height:35px;right:17%}
+ .alpine-peak{border-left-width:115px;border-right-width:115px}
+ .alpine-peak.mid{border-left-width:105px;border-right-width:105px}
+ .alpine-peak.front{border-left-width:125px;border-right-width:125px}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="brandmark">PMP</div><div>PLAN MY PARADISE<small>STAFF CRM · Journeys, Beyond Ordinary</small></div></div>
+ <div class="topright"><span id="userlabel" class="userlabel"></span><button id="signout" class="btn hidden">Sign out</button></div>
+</header>
+<section id="authscreen" class="authscreen">
+ <div class="authcard">
+  <div class="brandmark" style="margin-bottom:18px">PMP</div>
+  <h1>Staff portal sign in</h1><p>Secure access for invited Plan My Paradise team members.</p>
+  <div id="authmessage" class="status hidden"></div>
+  <form id="loginform">
+   <div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required placeholder="name@company.com"></div>
+   <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your account password"></div>
+   <button class="btn primary" style="width:100%" type="submit">Sign in securely</button>
+  </form>
+  <p class="hint">Access is invitation-only. Public registration is disabled. If you have not accepted your Supabase invitation, ask an administrator to send it first.</p>
+ </div>
+</section>
+<div id="workspace" class="layout hidden">
+ <aside>
+  <div class="navlabel">WORKSPACE</div>
+  <nav class="nav" id="nav">
+   <button data-page="overview" class="active">Overview</button>
+   <button data-page="leads">Lead Center</button>
+   <button data-page="customers">Customers</button>
+   <button data-page="quotes">Quote Studio</button>
+   <button data-page="itineraries">Itinerary Desk</button>
+   <button data-page="bookings">Bookings</button>
+   <button data-page="suppliers">Suppliers & DMCs</button>
+   <button data-page="finance">Finance</button>
+   <button data-page="approvals">Approvals</button>
+   <button data-page="documents">Documents</button>
+   <button data-page="team">Team Admin</button>
+   <button data-page="tasks">Team Tasks</button>
+  </nav>
+  <div class="navlabel" style="margin-top:18px">COMPANY</div>
+  <nav class="nav"><button data-page="profile">My Profile</button></nav>
+ </aside>
+ <main class="main">
+  <div id="globalmessage" class="status hidden"></div>
+  <section class="alpine-banner" aria-label="Alpine luxury brand banner">
+ <div class="alpine-banner-copy">
+  <span class="alpine-eyebrow">PLAN MY PARADISE · PRIVATE TRAVEL DESK</span>
+  <h2>Journeys, Beyond Ordinary.</h2>
+  <p>Exceptional journeys, thoughtfully managed.</p>
+  <span class="alpine-tagline">✦ BESPOKE TRAVEL · PERSONAL SERVICE · GLOBAL EXPERTISE</span>
+ </div>
+ <div class="alpine-mountains" aria-hidden="true"><span class="alpine-sun"></span><span class="alpine-peak back"></span><span class="alpine-peak mid"></span><span class="alpine-peak front"></span><span class="alpine-treeline"></span></div>
+</section>
+  <div id="content"></div>
+  <div class="footer">Plan My Paradise Travels · Private staff workspace · Access controlled by Supabase RLS</div>
+ </main>
+</div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2";
+const SUPABASE_URL = "https://dmxoxyraeiohtkksfypv.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JDst5ykhvtCKrk4wBHgYsg_I3JRxVLz";
+const COMPANY_ID = "61430248-9dc4-4eb1-93b8-c6efb4dedc9d";
+const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+let session=null,user=null,profile=null,roleCode=null,page="overview",leads=[],customers=[],quotes=[],bookings=[],suppliers=[],transactions=[],tasks=[],itineraries=[],itineraryDays=[],approvals=[],documents=[],staff=[],teams=[],journalEntries=[],journalLines=[],accounts=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0));
+const date=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";
+function message(el,text,type=""){const node=$(el);node.textContent=text;node.className="status "+type;node.classList.remove("hidden")}
+function clearMessage(el){$(el).classList.add("hidden")}
+function badge(v){let cls=["Confirmed","Completed","Approved","Active"].includes(v)?"green":["Lost","Cancelled","Rejected","Blocked"].includes(v)?"red":["New","Draft","Pending Approval","Follow-up"].includes(v)?"gold":"";return '<span class="pill '+cls+'">'+esc(v||"—")+"</span>"}
+function showAuth(){ $("authscreen").classList.remove("hidden");$("workspace").classList.add("hidden");if(session){$("signout").classList.remove("hidden");$("userlabel").textContent=session.user.email||"Signed in";}else{$("signout").classList.add("hidden");$("userlabel").textContent="";} }
+async function enterWorkspace(){
+  $("authscreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("signout").classList.remove("hidden");
+  $("userlabel").textContent=user.email||"Signed in";
+  message("globalmessage","Verifying your staff access…");
+  // Handles accounts that existed before the first-user Auth trigger was installed.
+  await sb.functions.invoke("bootstrap-md",{body:{}});
+  const {data:me,error:meError}=await sb.from("staff_profiles").select("id,company_id,full_name,job_title,employment_status,work_email").eq("id",user.id).maybeSingle();
+  if(meError||!me){showAuth();message("authmessage","Your login is valid, but no active staff profile is assigned yet. The invitation may not have been accepted, or an administrator must finish onboarding.","error");return;}
+  if(me.employment_status!=="active"){showAuth();message("authmessage","This staff profile is not active. Contact your administrator.","error");return;}
+  profile=me;
+  const {data:roleRow}=await sb.from("user_roles").select("roles(code)").eq("user_id",user.id).limit(1).maybeSingle();
+  roleCode=roleRow?.roles?.code||null;
+  // MFA enrollment/challenge is temporarily disabled in the UI. Database AAL2 policies remain active for sensitive actions.
+  clearMessage("globalmessage");await refreshAll();render();
+}
+async function refreshAll(){
+  const specs=[
+    ["leads","id,customer_name,phone,email,destination,travel_start,travel_end,travellers,trip_type,budget_amount,budget_currency,stage,source,assigned_to,next_follow_up_at,created_at","created_at"],
+    ["customers","id,full_name,phone,email,city,country,created_at","created_at"],
+    ["quotes","id,quote_number,version,status,currency,cost_inr,selling_price_inr,gross_margin_pct,valid_until,created_at","created_at"],
+    ["bookings","id,booking_reference,destination,departure_date,return_date,travellers,status,selling_price_inr,created_at","created_at"],
+    ["suppliers","id,legal_name,trading_name,country,city,supplier_type,email,phone,status,services","created_at"],
+    ["financial_transactions","id,transaction_type,description,amount_inr,status,fx_rate_date,created_at","created_at"],
+    ["tasks","id,title,department,due_at,status,assigned_to,created_at","created_at"],
+    ["itineraries","id,title,destination,start_date,end_date,status,quote_id,booking_id,created_at","created_at"],
+    ["itinerary_days","id,itinerary_id,day_number,day_date,title,description","day_number"],
+    ["approval_requests","id,entity_type,entity_id,requested_by,assigned_approver,status,decision_note,created_at","created_at"],
+    ["documents","id,file_name,mime_type,file_size_bytes,sensitivity,storage_path,created_at","created_at"],
+    ["staff_profiles","id,full_name,work_email,job_title,employment_status","full_name"],
+    ["teams","id,name,description,manager_id,is_active","name"],
+    ["chart_of_accounts","id,account_code,account_name,account_type,normal_balance,is_active","account_code"],
+    ["journal_entries","id,financial_transaction_id,entry_date,description,posted_by,posted_at,reversal_of","posted_at"],
+    ["journal_lines","id,journal_entry_id,account_id,debit_inr,credit_inr,memo","created_at"]
+  ];
+  for(const [table,select,order] of specs){const {data,error}=await sb.from(table).select(select).order(order,{ascending:false}).limit(200);if(error){console.warn(table,error.message);continue;}const rows=data||[];if(table==="leads")leads=rows;else if(table==="customers")customers=rows;else if(table==="quotes")quotes=rows;else if(table==="bookings")bookings=rows;else if(table==="suppliers")suppliers=rows;else if(table==="financial_transactions")transactions=rows;else if(table==="tasks")tasks=rows;else if(table==="itineraries")itineraries=rows;else if(table==="itinerary_days")itineraryDays=rows;else if(table==="approval_requests")approvals=rows;else if(table==="documents")documents=rows;else if(table==="staff_profiles")staff=rows;else if(table==="teams")teams=rows;else if(table==="chart_of_accounts")accounts=rows;else if(table==="journal_entries")journalEntries=rows;else if(table==="journal_lines")journalLines=rows;}
+}
+function heading(title,sub,action=""){return '<div class="heading"><div><div class="crumb">Plan My Paradise / '+esc(title)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div>'+action+'</div>'}
+function table(headers,rows){return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
+function renderOverview(){
+ const total=leads.length,follow=leads.filter(x=>x.next_follow_up_at&&new Date(x.next_follow_up_at)>=new Date()).length,won=leads.filter(x=>x.stage==="Confirmed").length;
+ return heading("Overview","Your live company workspace, filtered by your assigned permissions.")+
+ '<div class="cards">'+[['Open enquiries',total],['Customers',customers.length],['Quotes',quotes.length],['Bookings',bookings.length]].map(x=>'<div class="card kpi"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><em>Live records visible to your role</em></div>').join("")+'</div>'+
+ '<div class="cards"><div class="card kpi"><small>Confirmed leads</small><strong>'+won+'</strong><em>Converted enquiries</em></div><div class="card kpi"><small>Follow-ups scheduled</small><strong>'+follow+'</strong><em>Visible next actions</em></div><div class="card kpi"><small>Suppliers / DMCs</small><strong>'+suppliers.length+'</strong><em>Partner records</em></div><div class="card kpi"><small>Tasks</small><strong>'+tasks.length+'</strong><em>Visible team tasks</em></div></div>'+
+ '<div class="panel"><h3 style="margin-top:0;color:var(--navy)">Recent enquiries</h3>'+table(["Customer","Destination","Travel","Travellers","Stage"],leads.slice(0,6).map(l=>'<tr><td>'+esc(l.customer_name)+'</td><td>'+esc(l.destination)+'</td><td>'+date(l.travel_start)+'</td><td>'+esc(l.travellers)+'</td><td>'+badge(l.stage)+'</td></tr>').join(""))+'</div>';
+}
+function renderLeads(){
+ const rows=leads.map(l=>'<tr><td><strong>'+esc(l.customer_name)+'</strong><div class="muted">'+esc(l.phone||l.email||"")+'</div></td><td>'+esc(l.destination)+'</td><td>'+date(l.travel_start)+'</td><td>'+esc(l.travellers)+'</td><td>'+money(l.budget_amount)+' '+esc(l.budget_currency)+'</td><td><select class="stage-select" data-stage="'+l.id+'">'+["New","Contacted","Quotation sent","Follow-up","Confirmed","Lost"].map(s=>'<option '+(s===l.stage?"selected":"")+'>'+s+'</option>').join("")+'</select></td><td>'+date(l.next_follow_up_at)+'</td></tr>').join("");
+ return heading("Lead Center","Create, qualify and move real enquiries through your sales pipeline.",'<button class="btn primary" id="addrecord">＋ Add lead</button>')+
+ '<div class="panel"><div class="toolbar"><input id="search" class="search" placeholder="Search name, phone or destination"><span class="muted">'+leads.length+' live records</span></div>'+ (rows?table(["Customer","Destination","Travel date","Pax","Budget","Pipeline stage","Next follow-up"],rows):'<div class="empty">No leads yet. Add your first enquiry to begin.</div>')+'</div>';
+}
+function renderCustomers(){const rows=customers.map(c=>'<tr><td><strong>'+esc(c.full_name)+'</strong></td><td>'+esc(c.phone||"—")+'</td><td>'+esc(c.email||"—")+'</td><td>'+esc(c.city||"—")+'</td><td>'+esc(c.country||"—")+'</td></tr>').join("");return heading("Customers","Customer records available under your role permissions.",'<button class="btn primary" id="addrecord">＋ Add customer</button>')+'<div class="panel">'+(rows?table(["Name","Phone","Email","City","Country"],rows):'<div class="empty">No customer records yet.</div>')+'</div>'}
+function renderGeneric(title,sub,data,headers,fields,action=""){const rows=data.map(x=>'<tr>'+fields.map(f=>'<td>'+esc(f==="amount_inr"?money(x[f]):x[f]??"—")+'</td>').join("")+'</tr>').join("");return heading(title,sub,action)+'<div class="panel">'+(rows?table(headers,rows):'<div class="empty">No records available in this workspace yet.</div>')+'</div>'}
+function renderItineraries(){
+ const rows=itineraries.map(i=>'<tr><td><strong>'+esc(i.title)+'</strong></td><td>'+esc(i.destination)+'</td><td>'+date(i.start_date)+' – '+date(i.end_date)+'</td><td>'+badge(i.status)+'</td><td>'+itineraryDays.filter(d=>d.itinerary_id===i.id).length+' days</td><td><button class="btn" data-days="'+i.id+'">Add day</button></td></tr>').join("");
+ return heading("Itinerary Desk","Build day-by-day travel plans linked to a quote or booking.",'<button class="btn primary" id="addrecord">＋ New itinerary</button>')+'<div class="panel">'+(rows?table(["Itinerary","Destination","Travel dates","Status","Days","Actions"],rows):'<div class="empty">No itineraries yet. Create your first itinerary.</div>')+'</div>';
+}
+function renderApprovals(){
+ const rows=approvals.map(a=>'<tr><td>'+esc(a.entity_type)+'</td><td><code>'+esc(a.entity_id.slice(0,8))+'</code></td><td>'+badge(a.status)+'</td><td>'+date(a.created_at?.slice(0,10))+'</td><td>'+(a.status==="Pending"&&a.requested_by!==user.id?'<button class="btn" data-approve="'+a.id+'" data-choice="Approved">Approve</button> <button class="btn" data-approve="'+a.id+'" data-choice="Rejected">Reject</button>':'—')+'</td></tr>').join("");
+ return heading("Approval Queue","Independent approvals for quotes, expenses, refunds, payments and bookings.",'<button class="btn primary" id="requestapproval">＋ Request approval</button>')+'<div class="panel">'+(rows?table(["Type","Record","Status","Requested","Decision"],rows):'<div class="empty">No approval requests are visible.</div>')+'</div>';
+}
+function renderFinance(){
+ const rows=transactions.map(t=>'<tr><td>'+esc(t.transaction_type)+'</td><td>'+esc(t.description)+'</td><td>'+money(t.amount_inr)+'</td><td>'+badge(t.status)+'</td><td>'+date(t.fx_rate_date)+'</td><td>'+(t.status==="Draft"?'<button class="btn" data-submit="'+t.id+'">Send for approval</button>':t.status==="Approved"?'<button class="btn primary" data-post="'+t.id+'" data-type="'+esc(t.transaction_type)+'">Post to ledger</button>':t.status==="Posted"?'<button class="btn" data-reverse="'+t.id+'">Reverse</button>':"—")+'</td></tr>').join("");
+ const ledgerRows=journalEntries.map(j=>{const lines=journalLines.filter(l=>l.journal_entry_id===j.id);const summary=lines.map(l=>{const a=accounts.find(x=>x.id===l.account_id);return esc(a?.account_code||"Account")+" "+(Number(l.debit_inr)>0?"Dr "+money(l.debit_inr):"Cr "+money(l.credit_inr));}).join(" · ");return '<tr><td>'+date(j.entry_date)+'</td><td><code>'+esc(j.id.slice(0,8))+'</code></td><td>'+esc(j.description)+'</td><td>'+summary+'</td><td>'+(j.reversal_of?"Reversal":"Original")+'</td></tr>';}).join("");
+ return heading("Finance","Prepare records, obtain independent approval, then post balanced journal entries.",'<button class="btn primary" id="addrecord">＋ Prepare transaction</button>')+'<div class="panel">'+(rows?table(["Type","Description","Amount","Status","Rate date","Action"],rows):'<div class="empty">No finance records available.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Posted ledger</h3>'+(ledgerRows?table(["Date","Entry","Description","Debit / credit lines","Kind"],ledgerRows):'<div class="empty">No journal entries posted yet.</div>')+'</div>';
+}
+function renderDocuments(){
+ const rows=documents.map(d=>'<tr><td><strong>'+esc(d.file_name)+'</strong></td><td>'+esc(d.mime_type||"—")+'</td><td>'+esc(d.sensitivity)+'</td><td>'+date(d.created_at?.slice(0,10))+'</td><td><button class="btn" data-document="'+d.id+'" data-path="'+esc(d.storage_path)+'">Secure view</button></td></tr>').join("");
+ return heading("Document Vault","Private company files. Access is checked by Storage policies and document-level RLS.",'<button class="btn primary" id="uploaddocument">＋ Upload document</button>')+'<div class="status">Allowed: PDF, JPG, PNG, WEBP · Maximum 25 MB. Passport and identity files should be marked Restricted.</div><div class="panel">'+(rows?table(["File","Type","Sensitivity","Uploaded","Access"],rows):'<div class="empty">No documents uploaded yet.</div>')+'</div>';
+}
+function renderTeam(){
+ const rows=staff.map(s=>'<tr><td><strong>'+esc(s.full_name)+'</strong></td><td>'+esc(s.work_email||"—")+'</td><td>'+esc(s.job_title||"—")+'</td><td>'+badge(s.employment_status)+'</td></tr>').join("");
+ const ts=teams.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+esc(t.description||"—")+'</td><td>'+badge(t.is_active?"Active":"Inactive")+'</td></tr>').join("");
+ return heading("Team Administration","View staff and organize operational teams. Staff invitations remain administrator-controlled in Supabase Auth.",["ceo","managing_director"].includes(roleCode)?'<button class="btn primary" id="addrecord">＋ Create team</button>':"")+'<div class="panel"><h3>Staff directory</h3>'+(rows?table(["Staff member","Work email","Role title","Status"],rows):'<div class="empty">No staff profiles are visible.</div>')+'</div><div class="panel" style="margin-top:16px"><h3>Teams</h3>'+(ts?table(["Team","Description","Status"],ts):'<div class="empty">No teams created.</div>')+'</div>';
+}
+async function requestApproval(){
+ const entity_type=prompt("Approval type: Quote, Payment, Expense, Refund, or Booking","Quote");if(!entity_type)return;
+ if(!["Quote","Payment","Expense","Refund","Booking"].includes(entity_type)){message("globalmessage","Choose a supported approval type.","error");return;}
+ const entity_id=prompt("Paste the related record UUID:");if(!entity_id)return;
+ if(!/^[0-9a-f-]{36}$/i.test(entity_id)){message("globalmessage","Enter a valid UUID.","error");return;}
+ const note=prompt("Request note (optional):")||null;
+ const {error}=await sb.from("approval_requests").insert({company_id:profile.company_id,entity_type,entity_id,requested_by:user.id,decision_note:note,status:"Pending"});
+ if(error)message("globalmessage","Approval request could not be created: "+error.message,"error");else{if(["Payment","Expense","Refund"].includes(entity_type)){const {error:txError}=await sb.from("financial_transactions").update({status:"Pending Approval"}).eq("id",entity_id);if(txError){message("globalmessage","Request created but transaction status could not be updated: "+txError.message,"error");return;}}message("globalmessage","Approval request submitted.","ok");await refreshAll();render();}
+}
+async function uploadDocument(){
+ const kind=prompt("Attach document to: Customer, Lead, Quote, Booking, Supplier, or Financial transaction","Booking");if(!kind)return;
+ const relation={"Customer":"customer_id","Lead":"lead_id","Quote":"quote_id","Booking":"booking_id","Supplier":"supplier_id","Financial transaction":"financial_transaction_id"}[kind];
+ if(!relation){message("globalmessage","Unsupported record type.","error");return;}
+ const entity_id=prompt("Paste the related record UUID:");if(!entity_id)return;
+ if(!/^[0-9a-f-]{36}$/i.test(entity_id)){message("globalmessage","Enter a valid UUID.","error");return;}
+ const sensitivity=prompt("Sensitivity: Internal, Confidential, or Restricted","Internal");if(!["Internal","Confidential","Restricted"].includes(sensitivity)){message("globalmessage","Choose a valid sensitivity.","error");return;}
+ const picker=document.createElement("input");picker.type="file";picker.accept="application/pdf,image/jpeg,image/png,image/webp";
+ picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;if(file.size>25*1024*1024){message("globalmessage","File exceeds 25 MB.","error");return;}if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type)){message("globalmessage","Only PDF, JPG, PNG and WEBP files are allowed.","error");return;}
+ const path=profile.company_id+"/"+user.id+"/"+crypto.randomUUID()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error:upErr}=await sb.storage.from("pmp-private-documents").upload(path,file,{contentType:file.type,upsert:false});
+ if(upErr){message("globalmessage","Upload failed: "+upErr.message,"error");return;}
+ const row={company_id:profile.company_id,storage_path:path,file_name:file.name,mime_type:file.type,file_size_bytes:file.size,sensitivity,uploaded_by:user.id,[relation]:entity_id};
+ const {error}=await sb.from("documents").insert(row);
+ if(error){message("globalmessage","File uploaded but its metadata was not saved. Contact an administrator; do not upload it again yet. "+error.message,"error");return;}
+ message("globalmessage","Private document uploaded and indexed.","ok");await refreshAll();render();
+ };picker.click();
+}
+async function openDayForm(itineraryId){
+ const title=prompt("Day title (for example: Arrival in Tashkent):");if(title===null)return;
+ const description=prompt("Day plan / activities:")||"";
+ const day_number=Number(prompt("Day number (1, 2, 3…):","1"));
+ if(!Number.isInteger(day_number)||day_number<1){message("globalmessage","Day number must be a positive whole number.","error");return;}
+ const {error}=await sb.from("itinerary_days").insert({itinerary_id:itineraryId,day_number,title,description});
+ if(error)message("globalmessage","Could not save itinerary day: "+error.message,"error");else{message("globalmessage","Itinerary day saved.","ok");await refreshAll();render();}
+}
+function renderProfile(){return heading("My Profile","Your authenticated staff identity and company membership.")+'<div class="panel"><p><strong>Name:</strong> '+esc(profile.full_name)+'</p><p><strong>Role title:</strong> '+esc(profile.job_title)+'</p><p><strong>Access role:</strong> '+esc(roleCode||"Assigned by administrator")+'</p><p><strong>Email:</strong> '+esc(profile.work_email||user.email)+'</p><p><strong>Employment:</strong> '+badge(profile.employment_status)+'</p><p class="muted">Company-scoped access is enforced by Supabase Row Level Security. Sensitive finance and administration actions remain MFA-protected.</p></div>'}
+function render(){let html=page==="overview"?renderOverview():page==="leads"?renderLeads():page==="customers"?renderCustomers():page==="quotes"?renderGeneric("Quote Studio","Draft and issued quotations.",quotes,["Quote #","Version","Status","Cost INR","Selling INR","Margin"],["quote_number","version","status","cost_inr","selling_price_inr","gross_margin_pct"],'<button class="btn primary" id="addrecord">＋ Create quote</button>'):page==="bookings"?renderGeneric("Bookings","Confirmed travel files and service delivery.",bookings,["Reference","Destination","Departure","Pax","Status","Selling INR"],["booking_reference","destination","departure_date","travellers","status","selling_price_inr"],'<button class="btn primary" id="addrecord">＋ Create booking</button>'):page==="suppliers"?renderGeneric("Suppliers & DMCs","Ground handlers, hotels and service partners.",suppliers,["Supplier","Country","Type","Email","Status"],["legal_name","country","supplier_type","email","status"],'<button class="btn primary" id="addrecord">＋ Add supplier</button>'):page==="finance"?renderFinance():page==="tasks"?renderGeneric("Team Tasks","Operational and follow-up tasks assigned to you or your permitted team.",tasks,["Task","Department","Due","Status"],["title","department","due_at","status"],'<button class="btn primary" id="addrecord">＋ Create task</button>'):page==="itineraries"?renderItineraries():page==="approvals"?renderApprovals():page==="documents"?renderDocuments():page==="team"?renderTeam():renderProfile();
+ $("content").innerHTML=html;
+ $("nav").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const add=$("addrecord");if(add)add.onclick=()=>openForm(page);
+ const requestBtn=$("requestapproval");if(requestBtn)requestBtn.onclick=()=>requestApproval();
+ $("content").querySelectorAll("[data-submit]").forEach(b=>b.onclick=async()=>{const tx=transactions.find(t=>t.id===b.dataset.submit);const {error}=await sb.from("financial_transactions").update({status:"Pending Approval"}).eq("id",b.dataset.submit);if(error){message("globalmessage","Could not submit transaction: "+error.message,"error");return;}const entity_type=tx?.transaction_type==="Refund"?"Refund":tx?.transaction_type==="Expense"?"Expense":"Payment";const {error:approvalError}=await sb.from("approval_requests").insert({company_id:profile.company_id,entity_type,entity_id:b.dataset.submit,requested_by:user.id,status:"Pending"});if(approvalError){message("globalmessage","Transaction is pending but approval request creation failed: "+approvalError.message,"error");return;}message("globalmessage","Sent for independent approval.","ok");await refreshAll();render();});
+ $("content").querySelectorAll("[data-post]").forEach(b=>b.onclick=async()=>{const defaults={Income:["1000","4000"],Expense:["5000","1000"],Refund:["5200","1000"],Commission:["1000","4100"]};const [dd,dc]=defaults[b.dataset.type]||["1000","4000"];const debit=prompt("Debit account code (1000 Cash, 1100 Receivables, 5000 Supplier Cost, 5100 Operating Expense, 5200 Refunds):",dd);if(!debit)return;const credit=prompt("Credit account code (2000 Payables, 2100 Customer Advances, 4000 Travel Revenue, 4100 Commission Revenue):",dc);if(!credit)return;const {data,error}=await sb.rpc("post_financial_transaction",{p_transaction_id:b.dataset.post,p_debit_account_code:debit,p_credit_account_code:credit});if(error)message("globalmessage","Posting failed: "+error.message,"error");else{message("globalmessage","Balanced journal entry posted: "+data,"ok");await refreshAll();render();}});
+ $("content").querySelectorAll("[data-reverse]").forEach(b=>b.onclick=async()=>{const reason=prompt("Reason for reversing this posted entry:");if(!reason)return;const {data,error}=await sb.from("journal_entries").select("id").eq("financial_transaction_id",b.dataset.reverse).is("reversal_of",null).maybeSingle();if(error||!data){message("globalmessage","Original journal entry could not be located.","error");return;}const {data:rev,error:revErr}=await sb.rpc("reverse_journal_entry",{p_entry_id:data.id,p_reason:reason});if(revErr)message("globalmessage","Reversal failed: "+revErr.message,"error");else{message("globalmessage","Reversal journal posted: "+rev,"ok");await refreshAll();render();}});
+ const uploadBtn=$("uploaddocument");if(uploadBtn)uploadBtn.onclick=()=>uploadDocument();
+ $("content").querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>openDayForm(b.dataset.days));
+ $("content").querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const note=prompt("Decision note (optional):")||null;const item=approvals.find(a=>a.id===b.dataset.approve);const {error}=await sb.from("approval_requests").update({status:b.dataset.choice,decided_by:user.id,decided_at:new Date().toISOString(),decision_note:note}).eq("id",b.dataset.approve);if(error){message("globalmessage","Decision failed: "+error.message,"error");return;}if(item&&["Payment","Expense","Refund"].includes(item.entity_type)){const update={status:b.dataset.choice==="Approved"?"Approved":"Rejected",approved_by:b.dataset.choice==="Approved"?user.id:null,approved_at:b.dataset.choice==="Approved"?new Date().toISOString():null};const {error:txError}=await sb.from("financial_transactions").update(update).eq("id",item.entity_id);if(txError){message("globalmessage","Approval saved, but finance record update failed: "+txError.message,"error");return;}}message("globalmessage","Approval decision saved.","ok");await refreshAll();render();});
+ $("content").querySelectorAll("[data-document]").forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from("pmp-private-documents").createSignedUrl(b.dataset.path,60);if(error){message("globalmessage","Secure document access denied: "+error.message,"error");return;}window.open(data.signedUrl,"_blank","noopener");});
+ const search=$("search");if(search)search.oninput=()=>{const q=search.value.toLowerCase();$("content").querySelectorAll("tbody tr").forEach(tr=>tr.style.display=tr.innerText.toLowerCase().includes(q)?"":"none")};
+ $("content").querySelectorAll("[data-stage]").forEach(sel=>sel.onchange=async()=>{const id=sel.dataset.stage;const {error}=await sb.from("leads").update({stage:sel.value}).eq("id",id);if(error){message("globalmessage","Could not update stage: "+error.message,"error");await refreshAll();render();}else{const row=leads.find(x=>x.id===id);if(row)row.stage=sel.value;message("globalmessage","Lead stage updated.","ok");}});
+}
+function openForm(type){
+ const forms={
+  leads:{title:"Add new lead",fields:[["customer_name","Customer name","text",true],["phone","Phone / WhatsApp","tel"],["email","Email","email"],["destination","Destination","text",true],["travel_start","Travel start","date"],["travel_end","Travel end","date"],["travellers","Travellers","number"],["budget_amount","Budget amount","number"],["budget_currency","Currency","select",["INR","USD","EUR","RUB","AED"]],["trip_type","Trip type","select",["Family","Honeymoon","Group","Corporate","FIT","Other"]],["source","Lead source","select",["Website","Instagram","WhatsApp","Referral","ChatGPT","Phone","Walk-in","Other"]],["next_follow_up_at","Next follow-up","datetime-local"]]},
+  customers:{title:"Add customer",fields:[["full_name","Full name","text",true],["phone","Phone / WhatsApp","tel"],["email","Email","email"],["city","City","text"],["country","Country","text"]]},
+  quotes:{title:"Create draft quote",fields:[["quote_number","Quote number","text",true],["currency","Supplier currency","select",["INR","USD","EUR","RUB","AED"]],["supplier_cost","Supplier cost","number",true],["fx_to_inr","FX rate to INR","number",true],["gross_margin_pct","Target gross margin %","number",true],["valid_until","Valid until","date"]]},
+  bookings:{title:"Create booking",fields:[["booking_reference","Booking reference","text",true],["destination","Destination","text",true],["departure_date","Departure date","date"],["return_date","Return date","date"],["travellers","Travellers","number",true],["selling_price_inr","Selling price INR","number"]]},
+  suppliers:{title:"Add supplier / DMC",fields:[["legal_name","Legal name","text",true],["trading_name","Trading name","text"],["country","Country","text"],["city","City","text"],["supplier_type","Supplier type","select",["DMC","Hotel","Transport","Activity","Airline","Other"]],["email","Email","email"],["phone","Phone","tel"],["website","Website","url"]]},
+  tasks:{title:"Create task",fields:[["title","Task title","text",true],["department","Department","select",["Sales","Operations","Accounts","Management"]],["due_at","Due date/time","datetime-local"],["description","Description","textarea"]]},
+  itineraries:{title:"Create itinerary",fields:[["title","Itinerary title","text",true],["destination","Destination","text",true],["start_date","Start date","date"],["end_date","End date","date"],["status","Status","select",["Draft","In review","Approved","Shared"]]]},
+  team:{title:"Create team",fields:[["name","Team name","text",true],["description","Description","text"],["manager_id","Manager user UUID (optional)","text"]]},
+  finance:{title:"Prepare finance record",fields:[["transaction_type","Type","select",["Income","Expense","Refund","Commission"]],["description","Description","text",true],["original_amount","Original amount","number",true],["original_currency","Currency","select",["INR","USD","EUR","RUB","AED"]],["fx_to_inr","FX rate to INR","number",true],["fx_rate_date","FX rate date","date",true]]}
+ };
+ const cfg=forms[type];if(!cfg)return;
+ const modal=document.createElement("div");modal.id="recordmodal";modal.style.cssText="position:fixed;inset:0;background:#101c2dcc;z-index:20;display:grid;place-items:center;padding:16px";
+ const fields=cfg.fields.map(([key,label,kind,opts])=>{
+  let control="";
+  if(kind==="select")control='<select name="'+key+'">'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")+'</select>';
+  else if(kind==="textarea")control='<textarea name="'+key+'"></textarea>';
+  else control='<input name="'+key+'" type="'+kind+'" '+(opts===true?"required":"")+(kind==="number"?' min="0" step="any"':"")+'>';
+  return '<div class="field"><label>'+esc(label)+(opts===true?" *":"")+'</label>'+control+'</div>';
+ }).join("");
+ modal.innerHTML='<div class="panel formpanel" style="width:min(780px,100%);max-height:90vh;overflow:auto"><div class="toolbar"><h2 style="margin:0;color:var(--navy)">'+esc(cfg.title)+'</h2><button type="button" class="btn" id="xmodal">Close</button></div><form id="recordform"><div class="fieldgrid">'+fields+'</div><div class="actions"><button type="button" class="btn" id="cancelmodal">Cancel</button><button class="btn primary" type="submit">Save record</button></div></form></div>';
+ document.body.appendChild(modal);$("xmodal").onclick=$("cancelmodal").onclick=()=>modal.remove();
+ $("recordform").onsubmit=async e=>{
+  e.preventDefault();const d=Object.fromEntries(new FormData(e.target));let table=type,payload={...d,company_id:profile.company_id};
+  if(type==="leads"){payload.travellers=Number(d.travellers||1);payload.budget_amount=d.budget_amount?Number(d.budget_amount):null;payload.travel_start=d.travel_start||null;payload.travel_end=d.travel_end||null;payload.assigned_to=user.id;payload.created_by=user.id;payload.next_follow_up_at=d.next_follow_up_at?new Date(d.next_follow_up_at).toISOString():null;}
+  if(type==="customers"){payload.created_by=user.id;payload.country=d.country||"India";}
+  if(type==="quotes"){payload.version=1;payload.status="Draft";payload.created_by=user.id;payload.supplier_cost=Number(d.supplier_cost);payload.fx_to_inr=Number(d.fx_to_inr);payload.cost_inr=payload.supplier_cost*payload.fx_to_inr;const margin=Number(d.gross_margin_pct);if(margin<0||margin>=95){message("globalmessage","Margin must be between 0 and 94.99%.","error");return;}payload.selling_price_inr=payload.cost_inr/(1-margin/100);payload.valid_until=d.valid_until||null;}
+  if(type==="bookings"){payload.travellers=Number(d.travellers||1);payload.selling_price_inr=Number(d.selling_price_inr||0);payload.departure_date=d.departure_date||null;payload.return_date=d.return_date||null;payload.created_by=user.id;payload.status="Draft";}
+  if(type==="suppliers"){payload.created_by=user.id;payload.services=[];}
+  if(type==="tasks"){payload.created_by=user.id;payload.assigned_to=user.id;payload.due_at=d.due_at?new Date(d.due_at).toISOString():null;payload.status="Open";}
+  if(type==="itineraries"){payload.created_by=user.id;payload.start_date=d.start_date||null;payload.end_date=d.end_date||null;payload.quote_id=null;payload.booking_id=null;}
+  if(type==="team"){payload.manager_id=d.manager_id||null;payload.is_active=true;}
+  if(type==="finance"){payload.prepared_by=user.id;payload.original_amount=Number(d.original_amount);payload.fx_to_inr=Number(d.fx_to_inr);payload.amount_inr=payload.original_amount*payload.fx_to_inr;payload.status="Draft";}
+  const {data,error}=await sb.from(table).insert(payload).select("id").single();
+  if(error){message("globalmessage","Record not saved: "+error.message,"error");return;}
+  modal.remove();message("globalmessage","Record saved securely to the company database.","ok");await refreshAll();render();
+  if(type==="itineraries")await openDayForm(data.id);
+ };
+}
+$("loginform").onsubmit=async e=>{e.preventDefault();clearMessage("authmessage");const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message("authmessage",error.message,"error");return;}session=data.session;user=data.user;await enterWorkspace();};
+$("signout").onclick=async()=>{await sb.auth.signOut();session=null;user=null;profile=null;showAuth();};
+$("nav").querySelectorAll("button[data-page]").forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});
+const {data:{session:existing}}=await sb.auth.getSession();if(existing){session=existing;user=existing.user;await enterWorkspace();}else showAuth();
+sb.auth.onAuthStateChange((_event,newSession)=>{if(!newSession){session=null;user=null;profile=null;showAuth();}});
+</script>
+</body></html>
