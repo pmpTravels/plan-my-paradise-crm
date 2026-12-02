@@ -43,8 +43,8 @@
 - [x] Connected frontend uses publishable key only
 - [x] Managing Director Auth account confirmed; active staff profile and managing_director role verified in Supabase
 - [x] Enforce AAL2 for finance, approvals, restricted documents and sensitive staff/access writes through restrictive RLS policies
-- [x] Add TOTP enrollment and login challenge to the connected staff portal
-- [ ] Managing Director must enrol a verified authenticator factor (currently 0 verified factors)
+- [x] TOTP enrollment/login challenge UI temporarily removed at owner's request; database AAL2 restrictions remain enabled
+- [ ] Restore authenticator UI before enabling sensitive finance, approval, restricted-document and staff/access actions; database AAL2 remains enforced
 - [x] Add staff directory and team creation UI
 - [x] Grant Managing Director staff.manage and access.manage; sensitive writes remain AAL2-gated
 - [ ] Send staff invitations through Supabase Auth (Auth admin action unavailable in connected tools; administrator action required)
@@ -68,6 +68,6 @@
 - [ ] Leaked-password protection is not available on the current Free plan; Security Advisor warning remains unless the plan is upgraded
 - [ ] End-to-end tests with staff accounts (MD Auth profile exists; CEO and staff test accounts still required)
 - [ ] Accessibility and mobile-browser testing (requires real browser/device pass)
-- [ ] Configure staging and Cloudflare Pages hosting (intentionally deferred by owner)
-- [ ] Obtain explicit production-release approval before deploying
+- [ ] Configure production hosting/domain (no hosting provider is currently connected; HTML preview is not production)
+- [ ] Complete authenticated runtime, accessibility, mobile and restore-drill tests before production release
 - [ ] Keep main branch untouched until review/approval
